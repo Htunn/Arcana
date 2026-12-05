@@ -84,6 +84,8 @@ Wait for all three to complete before proceeding.
 
 Send real contradictions back to the owning architect; list anything you could not resolve under Open Questions for Phase 3.
 
+**Defaults sweep (you, before the gate).** Agents decide things nobody asked them to, and an unlisted default never reaches the reviewer. Read the whole spec for any value or behaviour that appears without a source in the request, an `OQ-` answer, or a Decision Record, and make sure each has a `DF-` row in `## Declared Defaults`. Check at least these categories: limits and timeouts, pagination, retention and backup, session and token lifetime, error and retry behaviour, rate limits, libraries and versions, data formats and units, naming, locale and regional settings. Add any missed row with `Chosen by: spec-driver` and status `Unconfirmed`. Suggest an action for each row: confirm, change, or promote (hard-to-reverse choices to an ADR, security ones to an SDR, genuinely unclear ones to an open question with options).
+
 ---
 
 ### Phase 3: Human Review Gate — MANDATORY STOP
@@ -92,6 +94,7 @@ Read the completed spec and present:
 - The full list of acceptance criteria
 - Any items under `## Open Questions` and any remaining `[NEEDS CLARIFICATION]` markers
 - The findings from the consistency pass
+- Every row in `## Declared Defaults`, each with its suggested action (confirm, change, or promote) prefilled
 - Every ADR and SDR in Decision Records, naming each `Irreversible` ADR, any Critical or High residual risk, and every Risk Acceptance or constitution exception
 - A summary of infrastructure and security requirements
 
@@ -101,12 +104,13 @@ Then ask:
 >
 > - Are the acceptance criteria correct and complete?
 > - Do you accept the listed decision records (ADRs and SDRs), and the risks they accept?
+> - For each default in `## Declared Defaults`: confirm it, change it, or promote it?
 > - Are there open questions that must be resolved before implementation?
 > - Should I also generate the test plan now (qa-engineer)?
 >
 > **Confirm: proceed to implementation?** (Do not type any code until the user confirms.)"
 
-**Do not proceed to Phase 4 until the user explicitly approves.**
+**Do not proceed to Phase 4 until the user explicitly approves.** A general "approved" is not enough while any `DF-` row is `Unconfirmed`: ask for each remaining item, then record its status as `Confirmed`, `Changed`, or `Promoted → ADR-NNN / SDR-NNN / OQ-N`.
 
 If there are open questions, present each with its options and the prefilled recommendation, so the user only has to confirm, choose another option, or write a custom answer. Record the confirmed answer in the spec (and in the ADR or SDR it affects) and re-present for approval. A recommendation is never treated as confirmed until the user says so.
 
@@ -183,7 +187,7 @@ Present the findings to the user:
 ### Phase 7: QA Validation
 
 Spawn `qa-engineer`:
-> Read the approved spec at `specs/SPEC-NNN-{slug}.md` and the test plan at `specs/SPEC-NNN-test-plan.md`. Validate the implementation against all acceptance criteria. Write a deviation report to `specs/SPEC-NNN-deviations.md`. Mark each test case as Pass/Fail/Gap.
+> Read the approved spec at `specs/SPEC-NNN-{slug}.md` and the test plan at `specs/SPEC-NNN-test-plan.md`. Validate the implementation against all acceptance criteria. Write a deviation report to `specs/SPEC-NNN-deviations.md`. Mark each test case as Pass/Fail/Gap. Report any constant, config default, or fallback behaviour in the code that has no source in the spec (no `DF-` row, criterion, or design) as an "Undeclared default" deviation.
 
 Present the deviation report to the user:
 - If Critical or High deviations exist: ask whether to fix implementation or update spec (spec update requires architect sign-off)
@@ -200,6 +204,7 @@ Update the spec file:
 - `Status: Implemented`
 - Record implementation date
 - Confirm any approved deviations are documented in Implementation Notes
+- Confirm no `DF-` row, in `## Declared Defaults` or in Implementation Notes, is `Unconfirmed`
 - Confirm every ADR and SDR in Decision Records is `Accepted` (or `Superseded`) and no SDR is past its `Review by` date
 
 Report to user: "SPEC-NNN is complete and signed off."
@@ -229,6 +234,7 @@ Wait for release-engineer to present the proposed release artifacts. Ask user to
 10. **Traceability.** Goals, stories, criteria, tasks, test cases, and deviations all cite IDs so any criterion can be followed to its tasks and tests.
 11. **Recommend, don't interrogate.** Every question to the user, and every open question in a spec, ships with options and a prefilled recommendation; custom answers are always allowed.
 12. **Decisions are recorded.** Significant choices become ADRs and security decisions or accepted risk become SDRs. They start `Proposed`, are accepted at the Phase 3 gate, and are superseded by a new record, never edited.
+13. **Defaults are declared.** A value or behaviour an agent chose that the request did not state goes in `## Declared Defaults` as a `DF-` row. The Phase 3 gate does not pass while any row is `Unconfirmed`, and defaults found later (implementation, review, QA) are reported as deviations.
 
 ## Git Commit Policy
 

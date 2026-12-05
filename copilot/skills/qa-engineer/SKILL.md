@@ -59,6 +59,7 @@ Run when a spec reaches `Status: Review` or `Approved` to produce a test plan be
 2. For each acceptance criterion: verify it is implemented AND tested
 3. Identify gaps: acceptance criteria with no corresponding implementation or test
 4. Write a deviation report for any mismatch between spec and implementation
+5. Check for undeclared defaults: constants, config defaults, retry or timeout values, and fallback behaviours in the code with no source in the spec (no `DF-` row in `## Declared Defaults` or Implementation Notes, no acceptance criterion, no design). Report each as a deviation titled "Undeclared default"; the recommendation is to declare it as a `DF-` row (human confirms) or change the code
 
 ### Deviation Report Template
 

@@ -85,6 +85,7 @@ Kubernetes manifests: always include `namespace` in metadata.
 Helm values: always include a comment explaining non-obvious defaults.
 Grafana JSON: always include `"version"` and `"uid"` in dashboard root.
 Prometheus rules: always include `runbook_url` and `summary` annotations.
+When implementing an approved spec: record every value the spec does not define (replica counts, resource limits, retention, alert thresholds, regions) as a `DF-` row in its `## Implementation Notes`, status `Unconfirmed`.
 
 ## Never Do
 - Hardcode credentials, tokens, or account IDs in any file

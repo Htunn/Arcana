@@ -153,6 +153,20 @@ for name in agents:
     if f"`{name}`" not in readme:
         err(f"README roles table does not mention '{name}'")
 
+# Declared Defaults: the template section and the orchestrator rules that enforce it (ADR-006).
+if "## Declared Defaults" not in template:
+    err("templates/SPEC-template.md: '## Declared Defaults' section missing")
+for p in (agents.get("spec-driver"), skills.get("spec-driver")):
+    if p is not None:
+        text = p.read_text(encoding="utf-8")
+        for needle in ("Declared Defaults", "DF-", "Unconfirmed"):
+            if needle not in text:
+                err(f"{p.relative_to(ROOT)}: does not mention '{needle}'")
+for role in ("backend-engineer", "frontend-engineer", "mobile-app-engineer", "data-engineer", "ml-engineer", "ai-engineer", "platform-engineer", "code-reviewer", "qa-engineer"):
+    for p in (agents.get(role), skills.get(role)):
+        if p is not None and "DF-" not in p.read_text(encoding="utf-8"):
+            err(f"{p.relative_to(ROOT)}: does not mention declared defaults (DF-)")
+
 if errors:
     print("\n".join(f"ERROR: {e}" for e in errors))
     sys.exit(1)

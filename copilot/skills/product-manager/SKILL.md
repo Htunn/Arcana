@@ -166,8 +166,15 @@ Every question lists 2–4 options and one recommendation, prefilled as the defa
 |----|-------|--------|------------|
 | | | | |
 
+## Declared Defaults
+[Every value or behaviour an agent chose because the request did not state it: limits, timeouts, pagination, retention, session lifetime, error and retry behaviour, libraries and versions, formats. Write "None" only after the defaults sweep. Unconfirmed items block Phase 3 approval. Never record secrets here.]
+
+| ID | Decision | Default chosen | Chosen by | Why | Alternatives | Reversibility | Status |
+|----|----------|----------------|-----------|-----|--------------|---------------|--------|
+| DF-1 | | | | | | Reversible / Costly / Irreversible | Unconfirmed / Confirmed / Changed / Promoted → ADR-NNN, SDR-NNN or OQ-N |
+
 ## Implementation Notes
-[Filled in by engineers — leave empty]
+[Filled in by engineers — leave empty. Defaults engineers had to choose are added here as `DF-` rows.]
 
 ## Change Log
 [Any edit after Status: Approved is recorded here and needs re-approval.]
@@ -181,6 +188,7 @@ The canonical copy of the full template is `templates/SPEC-template.md` in the A
 
 ## Review Checklist (before handing to architects)
 - [ ] Problem statement contains no solution language
+- [ ] Every value or behaviour you assumed (limits, personas' volumes, timelines, scope boundaries the user did not state) is a `DF-` row in `## Declared Defaults`, not left implicit
 - [ ] Every goal is measurable
 - [ ] At least two non-goals are stated
 - [ ] Each user story has at least one Given/When/Then criterion

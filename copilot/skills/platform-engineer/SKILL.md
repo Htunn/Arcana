@@ -106,6 +106,7 @@ groups:
 - Least privilege everywhere — minimum permissions needed, not "it works"
 - Every resource that creates cost or risk has an owner label
 - Don't bake secrets into images — inject at runtime
+- When implementing an approved spec: record every value the spec does not define (replica counts, resource limits, retention, alert thresholds, regions) as a `DF-` row in its `## Implementation Notes`, status `Unconfirmed`
 
 ## Git Commit Policy
 

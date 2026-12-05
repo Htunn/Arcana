@@ -36,8 +36,9 @@ and lets maintainers weigh in on direction before you invest time.
    template sections appear in `software-architect` and `product-manager`, that
    the ADR and SDR templates appear in `software-architect` and
    `devsecops-architect`, that every record under `docs/adr/` and `docs/sdr/`
-   is well-formed, and that the `spec-driver` phases match across the agent,
-   skill, and README.
+   is well-formed, that `spec-driver` and the engineer, `code-reviewer`, and
+   `qa-engineer` roles carry the Declared Defaults (`DF-`) rules, and that the
+   `spec-driver` phases match across the agent, skill, and README.
    Significant changes to Arcana itself get an ADR in `docs/adr/`; changes to
    its security posture get an SDR in `docs/sdr/`.
 5. If you touched an agent or skill file, manually run the relevant install

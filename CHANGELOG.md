@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-11-28
+
+### Added
+
+- **Declared Defaults**: a `## Declared Defaults` section in the spec template
+  (`templates/SPEC-template.md`) with stable `DF-` rows (decision, default
+  chosen, chosen by, why, alternatives, reversibility, status). It lists every
+  value or behaviour an agent chose because the request did not state it. See
+  [ADR-006](docs/adr/ADR-006-declare-agent-chosen-defaults.md) and
+  [SPEC-001](specs/SPEC-001-arcana-v4-declared-defaults.md).
+- `spec-driver` defaults sweep before the Phase 3 gate over fixed categories
+  (limits and timeouts, pagination, retention, session lifetime, error and retry
+  behaviour, rate limits, libraries and versions, formats, naming, locale).
+- `scripts/validate.py` checks the template section, the `spec-driver` rules,
+  and that engineer, `code-reviewer`, and `qa-engineer` roles mention `DF-`.
+
+### Changed
+
+- **BREAKING**: the spec template gains a required `## Declared Defaults`
+  section, and the Phase 3 gate does not pass while any `DF-` row is
+  `Unconfirmed`. Forks that embed the template or `spec-driver` must add the
+  section and rules or `scripts/validate.py` fails. Existing specs gain the
+  section the next time they pass through the gate.
+- `product-manager`, `software-architect`, `platform-architect`,
+  `devsecops-architect`: add a `DF-` row for every unstated choice (checklists
+  updated).
+- Engineer roles (`backend`, `frontend`, `mobile-app`, `data`, `ml`, `ai`,
+  `platform`): record values the spec leaves undefined as `DF-` rows in
+  Implementation Notes.
+- `code-reviewer` and `qa-engineer` report constants, config defaults, and
+  fallback behaviours with no source in the spec as "Undeclared default"
+  findings and deviations.
+- Phase 8 sign-off confirms no `DF-` row is `Unconfirmed`. The phase list is
+  unchanged.
+- README documents Declared Defaults and the updated gate.
+
 ## [3.0.0] - 2026-11-09
 
 ### Added
@@ -233,7 +269,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Senior Pentester agent covering OWASP Top 10, threat modelling, CVE triage, and
   structured penetration test reports.
 
-[Unreleased]: https://github.com/Htunn/Arcana/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/Htunn/Arcana/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/Htunn/Arcana/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/Htunn/Arcana/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/Htunn/Arcana/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/Htunn/Arcana/compare/v0.2.0...v1.0.0

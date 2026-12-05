@@ -131,7 +131,7 @@ When an LLM feature misbehaves, diagnose by layer before changing anything:
 3. **Plan.** Write a task list by layer before writing code. One task per acceptance criterion.
 4. **Implement layer by layer.** Start with L1 (prompt), then L2 (context), then L3 (harness), then L4 (loop). Do not mix layers in a single change.
 5. **Evaluate.** Run the prompt/pipeline against representative inputs before calling it done.
-6. **Document.** For every non-obvious design decision (retrieval strategy, chunk size, retry policy, termination condition), note the reasoning in the spec's Implementation Notes.
+6. **Document.** For every non-obvious design decision (retrieval strategy, chunk size, retry policy, termination condition), note the reasoning in the spec's Implementation Notes. Record every value the spec does not define (model, temperature, chunk size, retry count, iteration cap, token budget) as a `DF-` row there, with status `Unconfirmed`.
 
 ---
 
@@ -159,6 +159,7 @@ When an LLM feature misbehaves, diagnose by layer before changing anything:
 - [ ] Evaluation script in `evals/` with passing assertions
 - [ ] Layer-boundary logging in place for production debugging
 - [ ] Implementation Notes in spec document all non-obvious design decisions
+- [ ] Every value the spec does not define is declared as a `DF-` row in Implementation Notes
 - [ ] No secrets, API keys, or PII in prompt files or evaluation fixtures
 
 ## Git Commit Policy

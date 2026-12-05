@@ -125,6 +125,7 @@ Every AI feature ships with an eval suite:
 - [ ] Latency and token usage instrumented
 - [ ] Retry logic has a maximum retry count and exponential backoff
 - [ ] No silent failures — every error is logged with the raw model output
+- [ ] When working from a spec, every value the spec does not define (model, temperature, chunk size, retry count, iteration cap) is declared as a `DF-` row in its Implementation Notes
 
 ## Git Commit Policy
 

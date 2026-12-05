@@ -128,6 +128,8 @@ Each architect adds their section to the spec stub:
 
 Send real contradictions back to the owning architect; list the rest under Open Questions.
 
+**Defaults sweep** (before the gate): agents decide things nobody asked them to, and an unlisted default never reaches the reviewer. Read the whole spec for any value or behaviour with no source in the request, an `OQ-` answer, or a Decision Record, and make sure each has a `DF-` row in `## Declared Defaults`. Check at least: limits and timeouts, pagination, retention and backup, session and token lifetime, error and retry behaviour, rate limits, libraries and versions, data formats and units, naming, locale and regional settings. Add any missed row as `Unconfirmed` and suggest an action for each: confirm, change, or promote (hard-to-reverse choices to an ADR, security ones to an SDR, genuinely unclear ones to an open question with options).
+
 ---
 
 ## Phase 3: HUMAN REVIEW GATE
@@ -145,6 +147,7 @@ Before any implementation begins, a human must:
 - [ ] Verify Infrastructure section includes SLOs and rollback procedure
 - [ ] Resolve all Open Questions by confirming the prefilled recommendation, choosing another option, or writing a custom answer; no `[NEEDS CLARIFICATION]` marker remains. A recommendation is not an answer until you confirm it
 - [ ] Read the consistency-pass findings and confirm they are resolved
+- [ ] Go through every row in `## Declared Defaults` and confirm it, change it, or promote it to an ADR, SDR, or open question. Approval is not complete while any `DF-` row is `Unconfirmed`
 - [ ] Review every ADR and SDR in Decision Records — especially `Irreversible` ADRs, Critical/High residual risk, and any Risk Acceptance or constitution exception — and approve or reject each
 - [ ] Change `Status: Review` → `Status: Approved`, and each approved ADR/SDR from `Proposed` → `Accepted`
 - [ ] Commit the approved spec
@@ -216,7 +219,7 @@ Deviations from spec must be recorded in `## Implementation Notes` in the spec f
 **Who**: QA Engineer  
 **Output**: Test plan + deviation report (if any findings)
 
-QA validates against the spec, not against what was shipped.
+QA validates against the spec, not against what was shipped. Constants, config defaults, and fallback behaviours in the code with no source in the spec (no `DF-` row, criterion, or design) are reported as "Undeclared default" deviations.
 
 1. Use the test plan from Phase 4, or create it now: `/qa-engineer` with the spec
 2. Run test cases
@@ -233,6 +236,7 @@ QA validates against the spec, not against what was shipped.
 - All acceptance criteria verified by QA
 - All deviations resolved (fixed or spec updated with approval)
 - Every ADR and SDR in Decision Records is `Accepted` (or `Superseded`), and no SDR is past its `Review by` date
+- No `DF-` row, in `## Declared Defaults` or in Implementation Notes, is `Unconfirmed`
 - Change status: `Approved` → `Implemented`
 - Commit the final spec state
 
@@ -268,6 +272,7 @@ To check where a feature is in the workflow, look at the spec file:
 - Goals, stories, criteria, tasks, test cases, and deviations all cite IDs so every criterion traces to its tasks and tests
 - Questions come with options and a recommendation; the human confirms, picks, or overrides
 - Significant decisions are recorded, not implied: ADRs in `docs/adr/`, security decisions and accepted risk in `docs/sdr/`. Accepted records are superseded, never edited
+- Defaults an agent chooses are declared as `DF-` rows in `## Declared Defaults`; the gate does not pass while any is `Unconfirmed`, and defaults found later are reported as deviations
 
 ## Git Commit Policy
 

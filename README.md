@@ -291,7 +291,7 @@ Use ai-engineer to implement specs/SPEC-005-rag-pipeline.md
       SDR-001-{slug}.md         # Security Decision Records: controls, risk acceptances, exceptions (devsecops-architect)
 ```
 
-The spec itself follows [templates/SPEC-template.md](templates/SPEC-template.md). Every goal, non-goal, story, criterion, and open question has a stable ID (`G-`, `NG-`, `US-`, `AC-`, `OQ-`); tasks, test cases, and deviations cite the `AC-` IDs, so any criterion can be traced to its tasks and tests. The spec's `## Decision Records` table lists the ADRs and SDRs it created or depends on.
+The spec itself follows [templates/SPEC-template.md](templates/SPEC-template.md). Every goal, non-goal, story, criterion, and open question has a stable ID (`G-`, `NG-`, `US-`, `AC-`, `OQ-`); tasks, test cases, and deviations cite the `AC-` IDs, so any criterion can be traced to its tasks and tests. The spec's `## Decision Records` table lists the ADRs and SDRs it created or depends on. Its `## Declared Defaults` table lists every value or behaviour an agent chose because the request did not state it (see [Declared defaults](#declared-defaults)).
 
 ### How this maps to GitHub Spec Kit
 
@@ -354,11 +354,11 @@ The workflow has ten phases (0–9). The first four exist to make the rest cheap
 | 2 | software-architect | Technical design, API contracts, data model, sequence diagrams, research & assumptions, ADRs |
 | 2 | platform-architect | Infrastructure & Operations section: compute, SLOs, observability, deployment; ADRs for costly-to-reverse infrastructure choices |
 | 2 | devsecops-architect | Security Requirements section: STRIDE, auth, data classification, CI/CD gates; SDRs for security decisions and accepted risk |
-| 3 | **You** | Review the completed spec and its decision records, then explicitly approve (records become `Accepted`) |
+| 3 | **You** | Review the completed spec, its decision records, and its declared defaults, then explicitly approve (records become `Accepted`, defaults `Confirmed`) |
 | 4 | qa-engineer | Test plan mapping every acceptance criterion to test cases |
 | 5 | backend / frontend / mobile / data / ml / ai / platform engineers | Implementation that matches the spec exactly |
 | 6 | code-reviewer (+ pentester when in scope) | `SPEC-NNN-review.md` — severity-rated security, refactoring, and maintainability findings |
-| 7 | qa-engineer | Deviation report — Pass/Fail/Gap per acceptance criterion |
+| 7 | qa-engineer | Deviation report — Pass/Fail/Gap per acceptance criterion, plus undeclared defaults |
 | 8 | **You** | Sign off: Status → Implemented |
 | 9 | release-engineer | Conventional commit, CHANGELOG entry, SemVer bump, release notes |
 
@@ -373,10 +373,22 @@ A spec that passes Phase 3 must have:
 - Security section present (threat model + auth + data classification)
 - A clean consistency pass: no contradictions between design, infrastructure, and security, and no conflict with the project constitution (or a recorded exception)
 - Every significant decision recorded as an ADR or SDR, listed under Decision Records, with irreversible choices and accepted risk named for your approval
+- Every row in Declared Defaults confirmed, changed, or promoted; none left `Unconfirmed`
 
 If any of these are missing, the spec goes back. It does not proceed.
 
 Open questions follow the ADR style: each lists 2–4 options with one recommendation prefilled as the default answer, so you only confirm it, pick another option, or write a custom answer. A recommendation is not an answer until you confirm it.
+
+### Declared defaults
+
+Open questions cover decisions someone noticed. Declared Defaults covers the rest: a timeout, page size, retention period, retry rule, or library version an agent picked because nobody said otherwise ([ADR-006](docs/adr/ADR-006-declare-agent-chosen-defaults.md)).
+
+- Every authoring role adds a `DF-` row (decision, default chosen, chosen by, why, alternatives, reversibility, status) for each unstated choice.
+- Before the gate, `spec-driver` runs a defaults sweep over fixed categories (limits and timeouts, pagination, retention, session lifetime, error and retry behaviour, rate limits, libraries and versions, formats, naming, locale) and adds any rows the roles missed.
+- At the gate you go through each row and confirm it, change it, or promote it to an ADR, SDR, or open question. A general "approved" does not pass the gate while any row is `Unconfirmed`.
+- Engineers add `DF-` rows to Implementation Notes for values the spec left undefined. `code-reviewer` and `qa-engineer` report constants, config defaults, and fallbacks with no source in the spec as "Undeclared default" deviations.
+
+`scripts/validate.py` checks the section and the role prompts exist; it cannot check that the list is complete, so the sweep, reviewer, and QA remain the safety net.
 
 Before the gate, `spec-driver` runs a requirements quality check (measurable goals, runnable criteria, no implementation terms in business sections), then reads the whole spec once and reports contradictions and gaps (for example an SLO the design cannot meet, or an error code with no matching criterion). After the gate, Phase 5 starts by deriving a task list from the approved spec: contracts first, then tests, then implementation, with parallel-safe tasks marked `[P]`. The task list is checked for coverage of every acceptance criterion, security requirement, and accepted decision before work begins.
 
@@ -450,6 +462,8 @@ Open questions are debts. Each one is a decision deferred to the worst possible 
 When something is undefined, write `[NEEDS CLARIFICATION: question]` inline instead of guessing a plausible answer. A spec with any marker left is not ready for approval.
 
 Assign each open question an owner and a deadline. If a question cannot be resolved before the gate, scope it out as a Non-Goal and track it as a separate future spec.
+
+Anything you decide without being told (a timeout, a limit, a library) is not an open question; it is a default. Add it to `## Declared Defaults` rather than leaving it implicit.
 
 ### Step 6: The spec is the source of truth — always
 
@@ -652,6 +666,7 @@ uninstall-copilot.sh # removes the installed skills (or --project <repo>)
 .claude-plugin/      # Claude Code plugin + marketplace manifests (agents/ and copilot/skills/)
 enterprise/          # managed-settings.json and VS Code settings templates for org rollout
 templates/           # SPEC, ADR, and SDR templates (canonical shapes) and constitution.md (optional project principles)
+specs/               # Arcana's own specs (SPEC-001 introduced Declared Defaults)
 docs/adr/            # Arcana's own Architecture Decision Records
 docs/sdr/            # Arcana's own Security Decision Records
 scripts/validate.py  # CI check: front-matter, agent/skill pairing, spec-template sections, workflow phases

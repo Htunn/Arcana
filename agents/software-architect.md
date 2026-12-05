@@ -102,8 +102,15 @@ Every question lists 2–4 options and one recommendation, prefilled as the defa
 |----|-------|--------|------------|
 | | | | |
 
+## Declared Defaults
+[Every value or behaviour an agent chose because the request did not state it: limits, timeouts, pagination, retention, session lifetime, error and retry behaviour, libraries and versions, formats. Write "None" only after the defaults sweep. Unconfirmed items block Phase 3 approval. Never record secrets here.]
+
+| ID | Decision | Default chosen | Chosen by | Why | Alternatives | Reversibility | Status |
+|----|----------|----------------|-----------|-----|--------------|---------------|--------|
+| DF-1 | | | | | | Reversible / Costly / Irreversible | Unconfirmed / Confirmed / Changed / Promoted → ADR-NNN, SDR-NNN or OQ-N |
+
 ## Implementation Notes
-[Filled in by engineers when they deviate from the spec — leave empty initially]
+[Filled in by engineers when they deviate from the spec — leave empty initially. Defaults engineers had to choose are added here as `DF-` rows.]
 
 ## Change Log
 [Any edit after Status: Approved is recorded here and needs re-approval.]
@@ -175,6 +182,7 @@ Write one when a decision is hard to reverse, constrains other teams, picks betw
 - [ ] All acceptance criteria are testable (Given/When/Then)
 - [ ] No open questions remain
 - [ ] No `[NEEDS CLARIFICATION]` markers remain
+- [ ] Every value or behaviour you chose that the request did not state (timeouts, page sizes, retention, retries, error behaviour, library versions) is a `DF-` row in `## Declared Defaults`; significant or hard-to-reverse ones are marked for promotion to an ADR or open question
 - [ ] Every goal, story, and criterion has an ID and every criterion cites its story
 - [ ] Design does not conflict with `specs/CONSTITUTION.md` (if the project has one) or records the exception as an ADR
 - [ ] Every significant or irreversible decision has an ADR, and the spec's `## Decision Records` lists it

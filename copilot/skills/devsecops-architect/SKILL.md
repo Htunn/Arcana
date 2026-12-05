@@ -153,6 +153,7 @@ Skip routine hardening already covered by the Security Requirements section. Non
 - [ ] Audit logging covers all security-relevant events
 - [ ] Every security-relevant decision, risk acceptance, and exception has an SDR, and the spec's `## Decision Records` lists it
 - [ ] Every Risk Acceptance and Exception has a named approver and a `Review by` date
+- [ ] Every security value you picked that the request did not state (session and token lifetimes, password and lockout policy, rate limits, log retention, TLS minimums) is a `DF-` row in the spec's `## Declared Defaults`; security-relevant ones are promoted to an SDR. Never put secrets in it
 
 ## Principles
 - Shift left: security requirements in the spec, not in the post-merge review

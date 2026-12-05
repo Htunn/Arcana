@@ -31,3 +31,6 @@ npm-debug.log*
 # Local installer output / scratch
 /tmp/
 *.tmp
+specs/*
+
+
