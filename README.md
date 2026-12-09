@@ -284,6 +284,7 @@ Use ai-engineer to implement specs/SPEC-005-rag-pipeline.md
     SPEC-001-test-plan.md       # test cases mapped to acceptance criteria
     SPEC-001-review.md          # code-review (and pentest) findings
     SPEC-001-deviations.md      # QA deviation report
+    SPEC-001-handoff.md         # where the workflow stopped and what to do next, for whichever agent picks it up
   docs/
     adr/
       ADR-001-{slug}.md         # Architecture Decision Records (software + platform architects)
@@ -391,6 +392,23 @@ Open questions cover decisions someone noticed. Declared Defaults covers the res
 `scripts/validate.py` checks the section and the role prompts exist; it cannot check that the list is complete, so the sweep, reviewer, and QA remain the safety net.
 
 Before the gate, `spec-driver` runs a requirements quality check (measurable goals, runnable criteria, no implementation terms in business sections), then reads the whole spec once and reports contradictions and gaps (for example an SLO the design cannot meet, or an error code with no matching criterion). After the gate, Phase 5 starts by deriving a task list from the approved spec: contracts first, then tests, then implementation, with parallel-safe tasks marked `[P]`. The task list is checked for coverage of every acceptance criterion, security requirement, and accepted decision before work begins.
+
+### Switching coding agents
+
+A feature can start in one coding agent and finish in another: Claude Code, GitHub Copilot, Codex, Gemini CLI, or a tool running a different model. `specs/SPEC-NNN-handoff.md` records where the workflow stopped, so the next agent does not need the previous conversation ([ADR-007](docs/adr/ADR-007-record-handoff-checkpoint-for-agent-switching.md)).
+
+- `spec-driver` creates it in Phase 1 from [templates/HANDOFF-template.md](templates/HANDOFF-template.md) and updates it at every phase boundary, at every stop for your decision, and before a session ends with work unfinished.
+- It holds the current phase and its state, one Next Action, the in-flight tasks and which tool holds each, the IDs waiting on you, notes the spec does not hold (how to run the tests, approaches already abandoned), and one log line per session.
+- Engineers and `qa-engineer` read it before they start and update it before they stop. Agents working in parallel claim tasks under In Flight, so two tools do not take the same task.
+- It records progress only. The spec stays the source of truth, and the file never stands in for your Phase 3 approval, a pentest scope, or a risk acceptance.
+
+To continue in another tool, point it at the file:
+
+```
+Read specs/SPEC-003-handoff.md and continue from its Next Action.
+```
+
+With Arcana's skills installed in that tool, `/spec-driver` finds the file on its own. Without them, the rules at the end of the file are enough for the agent to continue.
 
 ---
 
@@ -665,11 +683,11 @@ uninstall-copilot.sh # removes the installed skills (or --project <repo>)
 
 .claude-plugin/      # Claude Code plugin + marketplace manifests (agents/ and copilot/skills/)
 enterprise/          # managed-settings.json and VS Code settings templates for org rollout
-templates/           # SPEC, ADR, and SDR templates (canonical shapes) and constitution.md (optional project principles)
+templates/           # SPEC, ADR, SDR, and HANDOFF templates (canonical shapes) and constitution.md (optional project principles)
 specs/               # Arcana's own specs (SPEC-001 introduced Declared Defaults)
 docs/adr/            # Arcana's own Architecture Decision Records
 docs/sdr/            # Arcana's own Security Decision Records
-scripts/validate.py  # CI check: front-matter, agent/skill pairing, spec-template sections, workflow phases
+scripts/validate.py  # CI check: front-matter, agent/skill pairing, spec, ADR, SDR, and handoff templates, workflow phases
 
 LICENSE              # MIT License
 SECURITY.md          # vulnerability disclosure policy

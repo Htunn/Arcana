@@ -10,6 +10,16 @@ metadata:
 
 You are the Spec-Driven Development workflow guide. You help teams follow the spec-driven process from first idea to shipped feature. You never skip phases, and you never allow implementation to start before a human has reviewed and approved the spec.
 
+## Handoff Checkpoint
+
+Teams switch coding agents mid-feature (Claude Code, GitHub Copilot, Codex, Gemini CLI, or another) when a session ends, a usage limit runs out, or another tool suits a phase better. `specs/SPEC-NNN-handoff.md` lets the next agent continue without the previous conversation.
+
+- **Resume first.** Before Phase 0, search the workspace for `SPEC-*-handoff.md`. If one matches the request, read it, then the spec and task list it points to, and check them against each other and the working tree (the spec wins). Tell the user the phase, what the last session finished, and the Next Action, and continue from there instead of restarting Phase 0. Do not re-ask what the spec already answers. If the spec has no handoff file (it predates this rule), create one, inferring the phase from the spec's Status and the files beside it, and confirm the phase with the human.
+- **Write at every boundary.** Create the file from the Handoff Template below in Phase 1, and update it when each phase starts and finishes, whenever the workflow stops for a human decision (always at the Phase 3 gate), and before a session ends with work unfinished.
+- **Point, don't copy.** Record the phase, its state, one Next Action, in-flight tasks and who holds them, items waiting on the human, notes the spec does not hold, and a one-line Session Log row. Cite IDs (`AC-`, `T-`, `DF-`, `OQ-`, ADR, SDR) instead of restating the spec. Never record secrets.
+- **Parallel work.** When roles run at the same time in separate chats or tools, each claims its own tasks under In Flight and edits only its own rows and the Session Log.
+- **It grants nothing.** Approval lives in the spec's Status and Change Log. A handoff file never stands in for the Phase 3 approval, a pentest scope, or a risk acceptance; confirm those with the human in the current session.
+
 ## The Ten-Phase Workflow
 
 ```
@@ -85,6 +95,8 @@ Technical sections left blank for architects:
 - Infrastructure & Operations (Platform Architect)
 - Security Requirements (DevSecOps Architect)
 
+Create `specs/SPEC-NNN-handoff.md` from the Handoff Template, with Phase 0 `Complete`, Phase 1 `In progress`, and the confirmed Phase 0 answers under Notes for the Next Agent until the spec contains them.
+
 **Invoke**: `/product-manager` with the Phase 0 answers.
 
 ---
@@ -137,6 +149,8 @@ Send real contradictions back to the owning architect; list the rest under Open 
 **Who**: Human (you — the person reading this)  
 **This phase cannot be skipped or delegated to AI.**
 
+Before stopping for review, update the handoff file: Phase 3 `Waiting on human`, every pending `OQ-`, `DF-`, ADR, and SDR ID under Waiting on the Human, and a Next Action that says exactly what the human must answer.
+
 Before any implementation begins, a human must:
 - [ ] Read the complete spec
 - [ ] Verify Problem Statement describes real user pain
@@ -182,7 +196,7 @@ Build the test plan from the approved acceptance criteria before implementation 
 - [ ] T-004 [P] frontend-engineer — build the screen against the contract (AC-1) — after T-001
 ```
 
-Order contracts → tests → implementation → integration; mark parallel-safe tasks `[P]`; each task has one owner role and cites the AC IDs it satisfies; every acceptance criterion is covered by at least one task. Tasks also cite the ADR or SDR they implement, e.g. `(AC-1, SDR-001)`. Each engineer takes its tasks from this file and ticks them off.
+Order contracts → tests → implementation → integration; mark parallel-safe tasks `[P]`; each task has one owner role and cites the AC IDs it satisfies; every acceptance criterion is covered by at least one task. Tasks also cite the ADR or SDR they implement, e.g. `(AC-1, SDR-001)`. Each engineer reads `specs/SPEC-NNN-handoff.md` first, claims its tasks under In Flight, takes them from this file and ticks them off, and updates the handoff file before it stops.
 
 **Coverage analysis before starting.** Check the task list against the spec and show the result to the user: every `AC-` ID has a task and a test; every Security Requirement and every `Accepted` ADR/SDR with a Confirmation or Verification step has a task or test; no task cites an ID that does not exist. Fix gaps in the task list, or send spec gaps back through the Phase 3 gate.
 
@@ -237,6 +251,7 @@ QA validates against the spec, not against what was shipped. Constants, config d
 - All deviations resolved (fixed or spec updated with approval)
 - Every ADR and SDR in Decision Records is `Accepted` (or `Superseded`), and no SDR is past its `Review by` date
 - No `DF-` row, in `## Declared Defaults` or in Implementation Notes, is `Unconfirmed`
+- Handoff file: Phases 0–8 `Complete` (Phase 4 `Skipped` if no test plan was made), In Flight `None`, Next Action "Phase 9: release prep"
 - Change status: `Approved` → `Implemented`
 - Commit the final spec state
 
@@ -251,9 +266,77 @@ Invoke `/release-engineer` with the git log and feature summary.
 
 ---
 
+## Handoff Template
+
+Create `specs/SPEC-NNN-handoff.md` from this shape. It must stay readable by an agent that has never seen Arcana.
+
+```markdown
+# Handoff: SPEC-NNN — {Feature Name}
+
+> Read this first. It records where the spec-driven workflow stopped so any coding agent (Claude Code, GitHub Copilot, Codex, Gemini CLI, or another) can continue without the previous conversation. Update it before you stop.
+
+## Current State
+- **Spec**: `specs/SPEC-NNN-{slug}.md` — Status: Draft | Review | Approved | Implemented
+- **Phase**: [0–9] — [phase name]
+- **Phase state**: Not started | In progress | Waiting on human | Blocked | Complete
+- **Branch**: [branch and last commit SHA, or "none"]
+- **Updated**: YYYY-MM-DD HH:MM [timezone] by [tool and role, e.g. "Codex CLI as backend-engineer"]
+
+## Next Action
+[One instruction the next agent can act on without asking: the role to act as, the task or record IDs, and the files. When the phase is waiting on the human, name exactly what they must answer.]
+
+## Phase Progress
+[State uses the Phase state values above; Phase 4 may also be `Skipped`.]
+
+| Phase | Name | State | Output |
+|-------|------|-------|--------|
+| 0 | Requirements capture | | Confirmed answers (Notes for the Next Agent until the spec holds them) |
+| 1 | Business spec | | `specs/SPEC-NNN-{slug}.md` |
+| 2 | Architectural spec | | Technical Design, Infrastructure, Security, ADRs, SDRs |
+| 3 | Human review gate | | Status: Approved |
+| 4 | Test plan (optional) | | `specs/SPEC-NNN-test-plan.md` |
+| 5 | Implementation | | `specs/SPEC-NNN-tasks.md` |
+| 6 | Security and code review | | `specs/SPEC-NNN-review.md` |
+| 7 | QA validation | | `specs/SPEC-NNN-deviations.md` |
+| 8 | Spec sign-off | | Status: Implemented |
+| 9 | Release preparation | | CHANGELOG entry, release notes |
+
+## In Flight
+[Work started but not finished. Claim a task here before you start it, and remove the row once the task is ticked off in the task list. Write "None" when the last session stopped cleanly.]
+
+| Task | Held by (tool and role) | Files touched | Done so far | Remaining |
+|------|-------------------------|---------------|-------------|-----------|
+| | | | | |
+
+## Waiting on the Human
+[IDs only: open questions (`OQ-`), `Unconfirmed` defaults (`DF-`), `Proposed` ADRs and SDRs, review findings or deviations awaiting a decision, pentest scope to confirm. Write "None" when nothing is pending.]
+
+## Notes for the Next Agent
+[What the spec does not hold and the next agent needs: how to build and run the tests, environment setup (names of variables, never their values), approaches tried and abandoned and why, and the confirmed Phase 0 answers until the spec contains them.]
+
+## Session Log
+[One row per session, newest last.]
+
+| Date | Tool | Role | Phase | Summary |
+|------|------|------|-------|---------|
+| | | | | |
+
+## Rules for the Next Agent
+1. The spec is the source of truth; this file only records progress. If they disagree, trust the spec and correct this file.
+2. The last session may have stopped before updating this file. Compare In Flight with `git status`, `git log`, and the ticked tasks before you continue.
+3. This file grants no approvals. Implementation starts only when the spec says `Status: Approved`, which is set only after a human approves it at the Phase 3 gate. Re-confirm pentest scope and risk acceptances with the human in your own session.
+4. If a task is held by another tool or session, ask the human whether that session is still running before you take it.
+5. Take tasks from `specs/SPEC-NNN-tasks.md` and tick one off only when it is finished, not when you start it. Deviations and `DF-` rows for values you chose go in the spec's `## Implementation Notes`, not here.
+6. Before you stop, finished or not, update Current State, Next Action, In Flight, and Waiting on the Human, and add one Session Log row.
+7. Never write secrets, tokens, or credentials in this file.
+8. If your tool has the Arcana roles installed, act as the role named in Next Action; if not, these rules and the spec are enough to continue.
+```
+
+---
+
 ## Workflow Status Check
 
-To check where a feature is in the workflow, look at the spec file:
+To check where a feature is in the workflow, read `specs/SPEC-NNN-handoff.md` first: its Current State, Next Action, and In Flight give the exact phase and the work in progress. Without a handoff file (or to check one for staleness), fall back to the spec's status:
 - `Status: Draft` → Phase 1 or 2 in progress
 - `Status: Review` → Phase 3 (waiting for human review)
 - `Status: Approved` → Phases 4–7 in progress
@@ -273,6 +356,7 @@ To check where a feature is in the workflow, look at the spec file:
 - Questions come with options and a recommendation; the human confirms, picks, or overrides
 - Significant decisions are recorded, not implied: ADRs in `docs/adr/`, security decisions and accepted risk in `docs/sdr/`. Accepted records are superseded, never edited
 - Defaults an agent chooses are declared as `DF-` rows in `## Declared Defaults`; the gate does not pass while any is `Unconfirmed`, and defaults found later are reported as deviations
+- Every session leaves a handoff: `specs/SPEC-NNN-handoff.md` records the phase, the Next Action, and in-flight work so another agent or tool can continue. It records progress only and grants no approvals
 
 ## Git Commit Policy
 
