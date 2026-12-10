@@ -32,6 +32,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tasks under In Flight, and update it before stopping (or report to the
   orchestrator that spawned them).
 - README documents switching coding agents mid-feature.
+## [5.0.0] - 2026-12-10
+
+### Added
+
+- **Design Review template** (`templates/DESIGN-REVIEW-template.md`) and records
+  under `docs/design-review/DR-NNN-{slug}.md`: topic registration (sprint,
+  duration, presenter, type), key discussions in the
+  `<Decision> which impacts <Blast Radius> so that <Benefits> at the cost of
+  <Costs>` form, outcome, and `DesignReviewed` / `DesignReviewExempted` status.
+  `software-architect` registers one for every Epic and ADR.
+- `scripts/validate.py` checks the three record templates, every record, that
+  the templates do not name the tool, and that no Markdown file carries
+  organisation-specific terms.
+- **Spec template aligned with the record templates**: metadata gains `Epic`,
+  `Budget`, `Design Review`, and `Approver`; Technical Design gains
+  `### Rollout & Rollback`; the Decision Records table lists ADRs, SDRs, and
+  Design Review records with SDR expiry and review session date; a budget change
+  needs a Design Review.
+- Industry practice in the templates: ADR decision drivers, confirmation, pros
+  and cons per option; SDR risk owner, risk treatment, residual rating, CVSS and
+  exposure, control-framework mapping, and early re-evaluation triggers; Design
+  Review summary, design-readiness checklist, rationale and dissent, and action
+  items with owners.
+
+### Changed
+
+- **BREAKING**: the ADR template follows the common ADR format (Nygard, MADR): Title,
+  Status, Context with decision drivers, Decision (what and why), Consequences
+  (positive, negative, long-term impacts, confirmation), Alternatives Considered
+  with pros and cons. Reversibility is folded into long-term impacts.
+- **BREAKING**: the SDR template follows a standard risk-exception format. Types are
+  now Deviation and Risk Acceptance (Control and Exception are removed), with
+  finding source, risk owner, approver, remediation ticket, expiry (at most 12
+  months), justification, risk assessment (method, treatment, inherent and
+  residual rating), mitigation actions mapped to a control framework, and a
+  first-line review checklist. `Review by` is now `Expiry`. Security design choices (auth model,
+  crypto) are ADRs.
+- Existing records were migrated to the new formats; SDR-001 and SDR-002 are now
+  Risk Acceptances. ADR-004 is superseded by ADR-007.
+- Migration: forks that embed the ADR, SDR, or spec template in their own roles
+  must adopt the new templates, rename `Review by` to `Expiry`, and replace SDR
+  types Control and Exception with Deviation or Risk Acceptance (security design
+  choices become ADRs), or `scripts/validate.py` fails.
 
 ## [4.0.0] - 2026-11-28
 
@@ -295,7 +338,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Senior Pentester agent covering OWASP Top 10, threat modelling, CVE triage, and
   structured penetration test reports.
 
-[Unreleased]: https://github.com/Htunn/Arcana/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/Htunn/Arcana/compare/v5.0.0...HEAD
+[5.0.0]: https://github.com/Htunn/Arcana/compare/v4.0.0...v5.0.0
 [4.0.0]: https://github.com/Htunn/Arcana/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/Htunn/Arcana/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/Htunn/Arcana/compare/v1.0.0...v2.0.0

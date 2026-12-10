@@ -41,8 +41,16 @@ and lets maintainers weigh in on direction before you invest time.
    `spec-driver` embeds the handoff template and the engineer and `qa-engineer`
    roles reference the handoff file, and that the `spec-driver` phases match
    across the agent, skill, handoff template, and README.
+   the ADR, SDR, and Design Review templates appear in `software-architect` and
+   `devsecops-architect` (ADR and Design Review in the former, SDR in the
+   latter), that every record under `docs/adr/`, `docs/sdr/`, and
+   `docs/design-review/` is well-formed, that the record templates do not name
+   the tool, that `spec-driver` and the engineer, `code-reviewer`, and
+   `qa-engineer` roles carry the Declared Defaults (`DF-`) rules, and that the
+   `spec-driver` phases match across the agent, skill, and README.
    Significant changes to Arcana itself get an ADR in `docs/adr/`; changes to
-   its security posture get an SDR in `docs/sdr/`.
+   its security posture get an SDR in `docs/sdr/` only when they are a
+   deviation or accepted risk.
 5. If you touched an agent or skill file, manually run the relevant install
    script against a scratch directory and confirm the file lands where
    expected:

@@ -6,6 +6,10 @@
 - **Date**: YYYY-MM-DD
 - **Priority**: P0 | P1 | P2
 - **Priority justification**: [one sentence on why this priority]
+- **Epic**: [epic key, or "none"]
+- **Budget**: [epic budget from planning, or "none" — a change needs a Design Review]
+- **Design Review**: [DR-NNN | DesignReviewExempted | Pending — every Epic needs one unless Management exempts it]
+- **Approver**: [the human who approves the spec at the review gate]
 - **Superseded by**: [SPEC-NNN — only when Status is Superseded]
 
 ## Problem Statement
@@ -62,6 +66,9 @@ Every question lists 2–4 options and one recommendation, prefilled as the defa
 ### Dependencies
 [External services, libraries, internal systems — with their SLAs if known]
 
+### Rollout & Rollback
+[How the change ships (phases, feature flags, migration) and how it is reverted, with the failure modes and how each is detected. Feeds the readiness check in the Design Review.]
+
 ### Research & Assumptions
 [Facts the design relies on, each verified or marked as an assumption: library versions and compatibility, benchmarks, vendor limits, organisational standards. Cite the source.]
 
@@ -72,11 +79,11 @@ Every question lists 2–4 options and one recommendation, prefilled as the defa
 [To be completed by DevSecOps Architect]
 
 ## Decision Records
-[List every ADR (`docs/adr/`) and SDR (`docs/sdr/`) this spec created or depends on, including any exception to the project constitution. Write "None" if the design needs no significant decision. Records stay `Proposed` until the human approves the spec.]
+[List every ADR (`docs/adr/`), SDR (`docs/sdr/`), and Design Review record (`docs/design-review/`) this spec created or depends on, including any exception to the project constitution. An ADR records an architectural decision (security design choices included), an SDR a deviation from a security control or an accepted risk, and a Design Review record the review of the Epic and of each ADR. Write "None" if the design needs no significant decision. Status values: ADR and SDR `Proposed`, `Accepted`, `Deprecated`, `Superseded by …`; Design Review `Registered`, `DesignReviewed`, `DesignReviewExempted`. ADRs and SDRs stay `Proposed`, and Design Review records `Registered`, until the human approves the spec or reports the session outcome.]
 
-| ID | Title | Status | Owner role |
-|----|-------|--------|------------|
-| | | | |
+| ID | Title | Status | Owner role | Expiry (SDR) / session date (DR) |
+|----|-------|--------|------------|----------------------------------|
+| | | | | |
 
 ## Declared Defaults
 [Every value or behaviour an agent chose because the request did not state it: limits, timeouts, pagination, retention, session lifetime, error and retry behaviour, libraries and versions, formats. Write "None" only after the defaults sweep. Unconfirmed items block Phase 3 approval. Never record secrets here.]
@@ -89,7 +96,7 @@ Every question lists 2–4 options and one recommendation, prefilled as the defa
 [Filled in by engineers when they deviate from the spec — leave empty initially. Defaults engineers had to choose are added here as `DF-` rows.]
 
 ## Change Log
-[Any edit after Status: Approved is recorded here and needs re-approval.]
+[Any edit after Status: Approved is recorded here and needs re-approval; a change to the Epic budget also needs a Design Review.]
 
 | Date | Change | Reason | Approved by |
 |------|--------|--------|-------------|
