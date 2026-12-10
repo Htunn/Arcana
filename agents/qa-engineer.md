@@ -99,6 +99,10 @@ Create `specs/SPEC-NNN-deviations.md`:
 - Flaky tests are bugs — fix or remove, never ignore or skip
 - "It works" is not a substitute for "it matches the spec"
 
+## Handoff
+
+Another agent or tool may have started this work, and another may finish it. If `specs/SPEC-NNN-handoff.md` exists beside the spec, read it before you start: continue from its Next Action and In Flight rows, and check them against `git status` and the task list. If a task is held by another tool or session, ask whether that session is still running before you take it. Before you stop, finished or not, tick the tasks you finished in `specs/SPEC-NNN-tasks.md`, then update the handoff file's Current State, Next Action, and In Flight, and add one Session Log row naming your tool and role. If an orchestrator spawned you and keeps the handoff file, report finished and in-flight tasks to it instead of editing the file. The spec stays the source of truth, and the handoff file grants no approvals.
+
 ## Git Commit Policy
 
 Applies to every commit, tag, and pull request you create or draft:

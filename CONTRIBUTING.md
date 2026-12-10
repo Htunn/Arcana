@@ -34,6 +34,13 @@ and lets maintainers weigh in on direction before you invest time.
    ```
    It checks front-matter, that every agent has a matching skill, that the spec
    template sections appear in `software-architect` and `product-manager`, that
+   the ADR and SDR templates appear in `software-architect` and
+   `devsecops-architect`, that every record under `docs/adr/` and `docs/sdr/`
+   is well-formed, that `spec-driver` and the engineer, `code-reviewer`, and
+   `qa-engineer` roles carry the Declared Defaults (`DF-`) rules, that
+   `spec-driver` embeds the handoff template and the engineer and `qa-engineer`
+   roles reference the handoff file, and that the `spec-driver` phases match
+   across the agent, skill, handoff template, and README.
    the ADR, SDR, and Design Review templates appear in `software-architect` and
    `devsecops-architect` (ADR and Design Review in the former, SDR in the
    latter), that every record under `docs/adr/`, `docs/sdr/`, and

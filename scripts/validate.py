@@ -205,10 +205,28 @@ for p in (agents.get("spec-driver"), skills.get("spec-driver")):
         for needle in ("Declared Defaults", "DF-", "Unconfirmed"):
             if needle not in text:
                 err(f"{p.relative_to(ROOT)}: does not mention '{needle}'")
-for role in ("backend-engineer", "frontend-engineer", "mobile-app-engineer", "data-engineer", "ml-engineer", "ai-engineer", "platform-engineer", "code-reviewer", "qa-engineer"):
+ENGINEERS = ("backend-engineer", "frontend-engineer", "mobile-app-engineer", "data-engineer", "ml-engineer", "ai-engineer", "platform-engineer")
+for role in (*ENGINEERS, "code-reviewer", "qa-engineer"):
     for p in (agents.get(role), skills.get(role)):
         if p is not None and "DF-" not in p.read_text(encoding="utf-8"):
             err(f"{p.relative_to(ROOT)}: does not mention declared defaults (DF-)")
+
+# Handoff checkpoint: the template, the orchestrator that embeds it, and the roles that resume from it (ADR-008).
+handoff_tpl = ROOT / "templates/HANDOFF-template.md"
+if not handoff_tpl.exists():
+    err("templates/HANDOFF-template.md: missing")
+else:
+    handoff = handoff_tpl.read_text(encoding="utf-8")
+    handoff_phases = set(re.findall(r"^\| (\d+) \|", handoff, re.M))
+    if handoff_phases != sd_agent:
+        err(f"templates/HANDOFF-template.md: phase rows {sorted(handoff_phases)} differ from spec-driver {sorted(sd_agent)}")
+    for p in (agents.get("spec-driver"), skills.get("spec-driver")):
+        if p is not None and handoff.strip() not in p.read_text(encoding="utf-8"):
+            err(f"{p.relative_to(ROOT)}: embedded handoff template differs from templates/HANDOFF-template.md")
+for role in (*ENGINEERS, "qa-engineer"):
+    for p in (agents.get(role), skills.get(role)):
+        if p is not None and "-handoff.md" not in p.read_text(encoding="utf-8"):
+            err(f"{p.relative_to(ROOT)}: does not mention the handoff file (SPEC-NNN-handoff.md)")
 
 if errors:
     print("\n".join(f"ERROR: {e}" for e in errors))
