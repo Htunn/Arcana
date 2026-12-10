@@ -397,7 +397,7 @@ Before the gate, `spec-driver` runs a requirements quality check (measurable goa
 
 ### Switching coding agents
 
-A feature can start in one coding agent and finish in another: Claude Code, GitHub Copilot, Codex, Gemini CLI, or a tool running a different model. `specs/SPEC-NNN-handoff.md` records where the workflow stopped, so the next agent does not need the previous conversation ([ADR-007](docs/adr/ADR-007-record-handoff-checkpoint-for-agent-switching.md)).
+A feature can start in one coding agent and finish in another: Claude Code, GitHub Copilot, Codex, Gemini CLI, or a tool running a different model. `specs/SPEC-NNN-handoff.md` records where the workflow stopped, so the next agent does not need the previous conversation ([ADR-008](docs/adr/ADR-008-record-handoff-checkpoint-for-agent-switching.md)).
 
 - `spec-driver` creates it in Phase 1 from [templates/HANDOFF-template.md](templates/HANDOFF-template.md) and updates it at every phase boundary, at every stop for your decision, and before a session ends with work unfinished.
 - It holds the current phase and its state, one Next Action, the in-flight tasks and which tool holds each, the IDs waiting on you, notes the spec does not hold (how to run the tests, approaches already abandoned), and one log line per session.

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   waiting on the human, notes, and a session log) so a different coding agent
   (Claude Code, Copilot, Codex, Gemini CLI, or another) can continue without the
   previous conversation. It records progress only and grants no approvals. See
-  [ADR-007](docs/adr/ADR-007-record-handoff-checkpoint-for-agent-switching.md).
+  [ADR-008](docs/adr/ADR-008-record-handoff-checkpoint-for-agent-switching.md).
 - `scripts/validate.py` checks the handoff template, that `spec-driver` embeds
   it verbatim, that its phase rows match the workflow, and that the engineer
   and `qa-engineer` roles reference the handoff file.

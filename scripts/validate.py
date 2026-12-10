@@ -211,7 +211,7 @@ for role in (*ENGINEERS, "code-reviewer", "qa-engineer"):
         if p is not None and "DF-" not in p.read_text(encoding="utf-8"):
             err(f"{p.relative_to(ROOT)}: does not mention declared defaults (DF-)")
 
-# Handoff checkpoint: the template, the orchestrator that embeds it, and the roles that resume from it (ADR-007).
+# Handoff checkpoint: the template, the orchestrator that embeds it, and the roles that resume from it (ADR-008).
 handoff_tpl = ROOT / "templates/HANDOFF-template.md"
 if not handoff_tpl.exists():
     err("templates/HANDOFF-template.md: missing")

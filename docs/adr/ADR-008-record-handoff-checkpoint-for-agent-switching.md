@@ -1,4 +1,4 @@
-# ADR-007: Record a handoff checkpoint so any coding agent can resume a spec
+# ADR-008: Record a handoff checkpoint so any coding agent can resume a spec
 - **Status**: Proposed
 - **Date**: 2026-12-09
 - **Deciders**: Maintainer
@@ -28,7 +28,7 @@ We will add a derived artifact, `specs/SPEC-NNN-handoff.md`, beside each spec, f
 - A stale handoff file misleads. The spec wins on conflict, and the next agent checks the file against `git status` and the task list, but CI checks only that the prompts mention the file, not that agents keep it current.
 - An agent with no Arcana role loaded follows only the rules written inside the file, so their wording carries the weight.
 
-## Alternatives Rejected
+## Alternatives Considered
 ### Option: Track progress in the spec's Metadata
 Every progress update would be an edit to an approved spec, which ADR-003 sends back through the gate, and in-flight detail does not belong in the approval target.
 
