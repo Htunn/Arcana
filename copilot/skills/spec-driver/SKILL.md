@@ -108,9 +108,9 @@ Each architect adds their section to the spec stub:
 
 **Research**: each architect verifies the facts the design relies on (versions, limits, benchmarks, organisational standards) and records them under `### Research & Assumptions`, marking anything unverified as an assumption.
 
-**Decision records**: ADRs (`docs/adr/`, from `templates/ADR-template.md`) are owned by the Software and Platform Architects; SDRs (`docs/sdr/`, from `templates/SDR-template.md`) by the DevSecOps Architect. Draft each as `Proposed` and list it in the spec's `## Decision Records` table.
+**Decision records**: ADRs (`docs/adr/`, from `templates/ADR-template.md`) are owned by the Software and Platform Architects; SDRs (`docs/sdr/`, from `templates/SDR-template.md`) by the DevSecOps Architect, for deviations from security controls and accepted risk. Significant security design choices (auth model, crypto) are ADRs. The Software Architect also registers a Design Review (`docs/design-review/`, from `templates/DESIGN-REVIEW-template.md`, status `Registered`) for the Epic and for each ADR, sets the spec's `Design Review` metadata line to its ID, and adds `### Rollout & Rollback` to the Technical Design. Draft each as `Proposed` (or `Registered`) and list it in the spec's `## Decision Records` table. Never invent an approver, a rating, a presenter, or a ticket key.
 
-**Constitution check**: if `specs/CONSTITUTION.md` exists, each architect checks the design against it. Record any exception as an ADR, or as an SDR of type Exception when the principle is a security one, and list it under Decision Records.
+**Constitution check**: if `specs/CONSTITUTION.md` exists, each architect checks the design against it. Record any exception as an ADR, or as an SDR of type Deviation when the principle is a security one, and list it under Decision Records.
 
 **Requirements quality check** (the "unit tests" for the spec, before the consistency pass):
 - Every goal is measurable and every non-goal says why it is excluded
@@ -120,7 +120,7 @@ Each architect adds their section to the spec stub:
 
 **Consistency pass** (before the gate): read the whole spec once and fix or flag:
 - Any remaining `[NEEDS CLARIFICATION]` marker or unassigned open question
-- Decision Records that do not match the files in `docs/adr/` and `docs/sdr/`, or a design choice with no ADR that meets the "when to write" bar
+- Decision Records that do not match the files in `docs/adr/`, `docs/sdr/`, and `docs/design-review/`, or a design choice with no ADR that meets the "when to write" bar
 - Acceptance criteria with no technical design behind them, or API error codes with no matching criterion
 - Contradictions between the three sections (an SLO the design cannot meet, a field classified differently in design and security)
 - Security requirements that name data or endpoints the design does not contain
@@ -148,8 +148,9 @@ Before any implementation begins, a human must:
 - [ ] Resolve all Open Questions by confirming the prefilled recommendation, choosing another option, or writing a custom answer; no `[NEEDS CLARIFICATION]` marker remains. A recommendation is not an answer until you confirm it
 - [ ] Read the consistency-pass findings and confirm they are resolved
 - [ ] Go through every row in `## Declared Defaults` and confirm it, change it, or promote it to an ADR, SDR, or open question. Approval is not complete while any `DF-` row is `Unconfirmed`
-- [ ] Review every ADR and SDR in Decision Records — especially `Irreversible` ADRs, Critical/High residual risk, and any Risk Acceptance or constitution exception — and approve or reject each
-- [ ] Change `Status: Review` → `Status: Approved`, and each approved ADR/SDR from `Proposed` → `Accepted`
+- [ ] Review every ADR and SDR in Decision Records — especially costly-to-reverse or irreversible ADRs, Critical/High risk ratings, and any Risk Acceptance or constitution deviation — and approve or reject each
+- [ ] Check every Design Review record: the Epic and each ADR must be reviewed (`DesignReviewed`) or exempted by Management (`DesignReviewExempted`). Work on an Epic may start before its review, so a `Registered` record does not block the gate, but say so
+- [ ] Change `Status: Review` → `Status: Approved`, and each approved ADR/SDR from `Proposed` → `Accepted` (Design Review records stay `Registered` until the user reports the session outcome or an exemption by Management)
 - [ ] Commit the approved spec
 
 **Do not proceed to Phase 4 until status is `Approved` in the spec file.**
@@ -210,7 +211,7 @@ Deviations from spec must be recorded in `## Implementation Notes` in the spec f
 1. `/code-reviewer` on the files changed for the spec — security, refactoring, maintainability, and a cross-check against the spec's Security Requirements, the `Accepted` ADRs and SDRs in its Decision Records, and `specs/CONSTITUTION.md` (if it exists)
 2. `/pentester` only when the Security Requirements expose a reachable surface (public API, auth flows, OAuth/OIDC/SAML, JWT, browser extension). It requires an explicit, authorised scope — confirm it first
 3. Critical and High findings go back to the owning engineer and are fixed before Phase 7
-4. Medium and Low findings: fix now, defer with a tracked item, or accept. Acceptance is recorded as an SDR of type Risk Acceptance (`/devsecops-architect`) with a named approver and a `Review by` date, and added to the spec's Decision Records
+4. Medium and Low findings: fix now, defer with a tracked item, or accept. Acceptance is recorded as an SDR of type Risk Acceptance (`/devsecops-architect`) with a named approver, a remediation ticket, and an `Expiry` date, and added to the spec's Decision Records
 
 ---
 
@@ -235,7 +236,7 @@ QA validates against the spec, not against what was shipped. Constants, config d
 
 - All acceptance criteria verified by QA
 - All deviations resolved (fixed or spec updated with approval)
-- Every ADR and SDR in Decision Records is `Accepted` (or `Superseded`), and no SDR is past its `Review by` date
+- Every ADR and SDR in Decision Records is `Accepted` (or `Superseded`), and no Risk Acceptance SDR is past its `Expiry` date
 - No `DF-` row, in `## Declared Defaults` or in Implementation Notes, is `Unconfirmed`
 - Change status: `Approved` → `Implemented`
 - Commit the final spec state
@@ -271,7 +272,7 @@ To check where a feature is in the workflow, look at the spec file:
 - Edits to an approved spec go in its Change Log and back through the Phase 3 gate; production incidents and missed success metrics enter the same way
 - Goals, stories, criteria, tasks, test cases, and deviations all cite IDs so every criterion traces to its tasks and tests
 - Questions come with options and a recommendation; the human confirms, picks, or overrides
-- Significant decisions are recorded, not implied: ADRs in `docs/adr/`, security decisions and accepted risk in `docs/sdr/`. Accepted records are superseded, never edited
+- Significant decisions are recorded, not implied: ADRs in `docs/adr/`, deviations from security controls and accepted risk in `docs/sdr/`, Epic and ADR reviews in `docs/design-review/`. Accepted records are superseded, never edited. Generated records never name the tooling that produced them
 - Defaults an agent chooses are declared as `DF-` rows in `## Declared Defaults`; the gate does not pass while any is `Unconfirmed`, and defaults found later are reported as deviations
 
 ## Git Commit Policy

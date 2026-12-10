@@ -58,13 +58,13 @@ If the product-manager leaves open questions that need the user, ask them now, o
 Spawn three architect agents simultaneously using the Agent tool:
 
 **software-architect**:
-> Read the spec stub at `specs/SPEC-NNN-{slug}.md`. The business sections were written by product-manager; do not rewrite them — raise problems with them under Open Questions. Every open question you add carries 2–4 options, one recommendation, and the recommendation prefilled as the default answer. Draft each ADR with the recommended option in its Decision section. Add the technical design: component diagram, data model, API contracts (including every error code), sequence diagrams, dependencies, `### Research & Assumptions` (facts the design relies on, each verified or marked as an assumption), and Open Questions. Write an ADR in `docs/adr/` (status `Proposed`, using your ADR template) for every significant or irreversible decision, and list it in `## Decision Records`. If `specs/CONSTITUTION.md` exists, check the design against it and record any exception as an ADR listed there. Save to the spec file. Mark Status: Review when complete.
+> Read the spec stub at `specs/SPEC-NNN-{slug}.md`. The business sections were written by product-manager; do not rewrite them — raise problems with them under Open Questions. Every open question you add carries 2–4 options, one recommendation, and the recommendation prefilled as the default answer. Draft each ADR with the recommended option in its Decision section. Add the technical design: component diagram, data model, API contracts (including every error code), sequence diagrams, dependencies, `### Research & Assumptions` (facts the design relies on, each verified or marked as an assumption), and Open Questions. Write an ADR in `docs/adr/` (status `Proposed`, using your ADR template) for every significant or irreversible decision, and list it in `## Decision Records`. Register a Design Review (`docs/design-review/DR-NNN-{slug}.md`, status `Registered`, using your Design Review template) for the Epic and for each ADR, and list it there too, and set the metadata `Design Review` line to its ID. Add `### Rollout & Rollback` to the Technical Design. If `specs/CONSTITUTION.md` exists, check the design against it and record any exception as an ADR listed there. Save to the spec file. Mark Status: Review when complete.
 
 **platform-architect**:
 > Read the spec stub at `specs/SPEC-NNN-{slug}.md`. Add the `## Infrastructure & Operations` section covering compute/scaling, storage, observability, SLOs, deployment strategy, failure modes, and cost impact. Write a `Proposed` ADR in `docs/adr/` for every infrastructure choice that is costly to reverse and list it in `## Decision Records`. Save to the spec file.
 
 **devsecops-architect**:
-> Read the spec stub at `specs/SPEC-NNN-{slug}.md`. Add the `## Security Requirements` section covering threat model (STRIDE), auth/authz, data classification, input validation, secret management, compliance controls, CI/CD security gates, and audit logging. Write a `Proposed` SDR in `docs/sdr/` (using your SDR template) for every security-relevant decision, risk acceptance, or exception, cite it in the threat-model row it addresses, and list it in `## Decision Records`. Save to the spec file.
+> Read the spec stub at `specs/SPEC-NNN-{slug}.md`. Add the `## Security Requirements` section covering threat model (STRIDE), auth/authz, data classification, input validation, secret management, compliance controls, CI/CD security gates, and audit logging. Write a `Proposed` SDR in `docs/sdr/` (using your SDR template) for every deviation from a security control and every accepted risk, cite it in the threat-model row it addresses, and list it in `## Decision Records`. Record significant security design choices (auth model, crypto) as ADRs with `software-architect`'s template instead. Never invent an approver, a rating, or a ticket key. Save to the spec file.
 
 Wait for all three to complete before proceeding.
 
@@ -76,7 +76,7 @@ Wait for all three to complete before proceeding.
 
 **Consistency pass (you, before the gate).** Read the whole spec once and fix or flag:
 - Any remaining `[NEEDS CLARIFICATION]` marker or unassigned open question
-- Decision Records that do not match the files in `docs/adr/` and `docs/sdr/`, or a design choice with no ADR that meets the bar in the architect's "when to write" rules
+- Decision Records that do not match the files in `docs/adr/`, `docs/sdr/`, and `docs/design-review/`, or a design choice with no ADR that meets the bar in the architect's "when to write" rules
 - Acceptance criteria with no technical design behind them, or API error codes with no matching criterion or UI/behaviour
 - Contradictions between the three sections (for example an SLO the design cannot meet, or a data field the security section classifies differently)
 - Security requirements that name data or endpoints the design does not contain
@@ -95,7 +95,8 @@ Read the completed spec and present:
 - Any items under `## Open Questions` and any remaining `[NEEDS CLARIFICATION]` markers
 - The findings from the consistency pass
 - Every row in `## Declared Defaults`, each with its suggested action (confirm, change, or promote) prefilled
-- Every ADR and SDR in Decision Records, naming each `Irreversible` ADR, any Critical or High residual risk, and every Risk Acceptance or constitution exception
+- Every ADR and SDR in Decision Records, naming each costly-to-reverse or irreversible ADR, any Critical or High risk rating, and every Risk Acceptance or constitution deviation
+- Every Design Review record and its status: the Epic and each ADR must be reviewed (`DesignReviewed`) or exempted by Management (`DesignReviewExempted`). Work on an Epic may start before its review, so a `Registered` record does not block the gate, but say so
 - A summary of infrastructure and security requirements
 
 Then ask:
@@ -114,7 +115,7 @@ Then ask:
 
 If there are open questions, present each with its options and the prefilled recommendation, so the user only has to confirm, choose another option, or write a custom answer. Record the confirmed answer in the spec (and in the ADR or SDR it affects) and re-present for approval. A recommendation is never treated as confirmed until the user says so.
 
-When approved: update spec `Status: Approved` and change each approved ADR and SDR from `Proposed` to `Accepted` (a rejected one is reworked or removed from Decision Records). If the spec is being reviewed as a pull request, the human's approval of that PR is the approval.
+When approved: update spec `Status: Approved` and change each approved ADR and SDR from `Proposed` to `Accepted` (a rejected one is reworked or removed from Decision Records). Design Review records stay `Registered` until the user reports the session outcome or an exemption by Management; the gate does not change them. If the spec is being reviewed as a pull request, the human's approval of that PR is the approval.
 
 ---
 
@@ -180,7 +181,7 @@ Run `pentester` only when the spec's Security Requirements expose an externally 
 
 Present the findings to the user:
 - Critical or High findings: send back to the relevant engineer to fix before QA
-- Medium or Low findings: present for user decision (fix now, defer with a tracked item, or accept). Acceptance is recorded by spawning `devsecops-architect` to write an SDR of type Risk Acceptance with a named approver and a `Review by` date, added to the spec's Decision Records
+- Medium or Low findings: present for user decision (fix now, defer with a tracked item, or accept). Acceptance is recorded by spawning `devsecops-architect` to write an SDR of type Risk Acceptance with a named approver, a remediation ticket, and an `Expiry` date, added to the spec's Decision Records
 
 ---
 
@@ -205,7 +206,7 @@ Update the spec file:
 - Record implementation date
 - Confirm any approved deviations are documented in Implementation Notes
 - Confirm no `DF-` row, in `## Declared Defaults` or in Implementation Notes, is `Unconfirmed`
-- Confirm every ADR and SDR in Decision Records is `Accepted` (or `Superseded`) and no SDR is past its `Review by` date
+- Confirm every ADR and SDR in Decision Records is `Accepted` (or `Superseded`) and no Risk Acceptance SDR is past its `Expiry` date
 
 Report to user: "SPEC-NNN is complete and signed off."
 
@@ -226,14 +227,14 @@ Wait for release-engineer to present the proposed release artifacts. Ask user to
 2. **Architects work in parallel; engineers wait for approval.** Never spawn engineers before Phase 3 is confirmed.
 3. **QA validates against spec, not against "what was built."** A working feature that doesn't match the spec is a deviation, not a success.
 4. **Deviations are decisions, not fixes.** Every deviation needs a decision: fix the code or update the spec. Both options are valid; silence is not.
-5. **Spec directory**: `{project-root}/specs/` for feature specs; `{project-root}/docs/adr/` for ADRs; `{project-root}/docs/sdr/` for SDRs.
+5. **Spec directory**: `{project-root}/specs/` for feature specs; `{project-root}/docs/adr/` for ADRs; `{project-root}/docs/sdr/` for SDRs; `{project-root}/docs/design-review/` for Design Review records.
 6. **Delegate by role.** Business sections go to `product-manager`, technical sections to the architects, code to the engineers. Do not write those sections yourself.
 7. **Review before QA.** Critical and High findings from Phase 6 are resolved before QA validation starts.
 8. **Constitution first.** If `specs/CONSTITUTION.md` exists, it outranks a spec; breaking a principle needs a recorded exception and the human's approval.
 9. **Approved specs change through the gate.** Any edit to a spec after `Approved` goes in the Change Log and back through Phase 3. Production incidents and missed success metrics enter the same way, as a spec change, not as an untracked hotfix.
 10. **Traceability.** Goals, stories, criteria, tasks, test cases, and deviations all cite IDs so any criterion can be followed to its tasks and tests.
 11. **Recommend, don't interrogate.** Every question to the user, and every open question in a spec, ships with options and a prefilled recommendation; custom answers are always allowed.
-12. **Decisions are recorded.** Significant choices become ADRs and security decisions or accepted risk become SDRs. They start `Proposed`, are accepted at the Phase 3 gate, and are superseded by a new record, never edited.
+12. **Decisions are recorded.** Significant choices become ADRs; deviations from security controls and accepted risk become SDRs; Epics and ADRs get a Design Review record. They start `Proposed` (or `Registered`), are accepted at the Phase 3 gate, and are superseded by a new record, never edited. Generated records never name the tooling that produced them.
 13. **Defaults are declared.** A value or behaviour an agent chose that the request did not state goes in `## Declared Defaults` as a `DF-` row. The Phase 3 gate does not pass while any row is `Unconfirmed`, and defaults found later (implementation, review, QA) are reported as deviations.
 
 ## Git Commit Policy

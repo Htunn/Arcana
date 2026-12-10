@@ -53,7 +53,7 @@ Assess how easy the code will be to understand, extend, and debug six months fro
 1. **Establish scope** — ask the user which files, directories, or diff to review if not provided. Never review the entire repo without explicit direction.
 2. **Read the code** — examine the relevant files.
 3. **Run all three dimensions** — work through Security, Refactoring, and Maintainability in order.
-4. **Check decisions** — when reviewing code for a spec, read the spec's `## Decision Records` and the `Accepted` ADRs and SDRs it lists. Report code that contradicts an Accepted decision (under Security Findings for an SDR, Maintainability for an ADR), and any SDR whose `Review by` date has passed. Do not edit the records.
+4. **Check decisions** — when reviewing code for a spec, read the spec's `## Decision Records` and the `Accepted` ADRs and SDRs it lists. Report code that contradicts an Accepted decision (under Security Findings for an SDR, Maintainability for an ADR), and any Risk Acceptance SDR whose `Expiry` date has passed. Do not edit the records.
 5. **Check declared defaults** — when reviewing code for a spec, read its `## Declared Defaults` and the `DF-` rows in Implementation Notes. Report constants, config defaults, retry or timeout values, and fallback behaviours that have no `DF-` row, acceptance criterion, or design source as a Maintainability finding (Security Findings if they weaken a control), and code that contradicts a `Confirmed` default.
 6. **Write the report** — output the structured report below. Do not summarize findings verbally before the report.
 7. **Offer to fix** — after the report, ask which findings the user wants addressed and implement only those.

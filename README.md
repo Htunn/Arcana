@@ -48,9 +48,9 @@ This sequence matters because the cost of changing a spec is near zero; the cost
 |-------|------|----------------|
 | `spec-driver` | Orchestrator | Runs the full workflow end-to-end |
 | `product-manager` | Senior Product Manager | Problem statements, user personas, user stories, acceptance criteria, success metrics |
-| `software-architect` | Software Architect | Feature specs, API contracts, ADRs, data models |
+| `software-architect` | Software Architect | Feature specs, API contracts, ADRs, Design Review records, data models |
 | `platform-architect` | Platform Architect | Infrastructure, SLOs, observability, deployment |
-| `devsecops-architect` | DevSecOps Architect | Threat model, auth, compliance, CI/CD security gates, SDRs |
+| `devsecops-architect` | DevSecOps Architect | Threat model, auth, compliance, CI/CD security gates, SDRs (deviations and risk acceptances) |
 | `backend-engineer` | Senior Backend SE | Implements server-side from approved spec |
 | `frontend-engineer` | Senior Frontend SE | Implements UI from approved spec |
 | `mobile-app-engineer` | Senior Mobile App Engineer | iOS, Android, React Native, and Flutter apps: offline-first sync, push, permissions, secure on-device storage, store release builds, implemented from an approved spec |
@@ -288,10 +288,12 @@ Use ai-engineer to implement specs/SPEC-005-rag-pipeline.md
     adr/
       ADR-001-{slug}.md         # Architecture Decision Records (software + platform architects)
     sdr/
-      SDR-001-{slug}.md         # Security Decision Records: controls, risk acceptances, exceptions (devsecops-architect)
+      SDR-001-{slug}.md         # Security Decision Records: deviations and risk acceptances (devsecops-architect)
+    design-review/
+      DR-001-{slug}.md          # Design Review records for Epics and ADRs (software-architect)
 ```
 
-The spec itself follows [templates/SPEC-template.md](templates/SPEC-template.md). Every goal, non-goal, story, criterion, and open question has a stable ID (`G-`, `NG-`, `US-`, `AC-`, `OQ-`); tasks, test cases, and deviations cite the `AC-` IDs, so any criterion can be traced to its tasks and tests. The spec's `## Decision Records` table lists the ADRs and SDRs it created or depends on. Its `## Declared Defaults` table lists every value or behaviour an agent chose because the request did not state it (see [Declared defaults](#declared-defaults)).
+The spec itself follows [templates/SPEC-template.md](templates/SPEC-template.md). Every goal, non-goal, story, criterion, and open question has a stable ID (`G-`, `NG-`, `US-`, `AC-`, `OQ-`); tasks, test cases, and deviations cite the `AC-` IDs, so any criterion can be traced to its tasks and tests. The spec's `## Decision Records` table lists the ADRs, SDRs, and Design Review records it created or depends on, with each SDR's expiry and each review's session date. Its metadata carries the `Epic`, `Budget`, `Design Review` status, and `Approver`, and its Technical Design includes a `### Rollout & Rollback` section that feeds the Design Review readiness check. Its `## Declared Defaults` table lists every value or behaviour an agent chose because the request did not state it (see [Declared defaults](#declared-defaults)).
 
 ### How this maps to GitHub Spec Kit
 
@@ -302,7 +304,7 @@ Arcana keeps the same spec-first discipline as [GitHub Spec Kit](https://github.
 | Constitution | Optional `specs/CONSTITUTION.md` (Phase 0), exceptions recorded as ADR/SDR |
 | Specify | Phases 0–1: `product-manager`, with `[NEEDS CLARIFICATION]` markers |
 | Clarify | Phase 0 questions and the open-questions loop before the gate |
-| Plan (research, data model, contracts) | Phase 2: Technical Design with `### Research & Assumptions`, plus ADRs and SDRs |
+| Plan (research, data model, contracts) | Phase 2: Technical Design with `### Research & Assumptions`, plus ADRs, SDRs, and Design Review records |
 | Checklist ("unit tests" for requirements) | Requirements quality check in Phase 2 |
 | Analyze | Consistency pass before the gate; coverage analysis of the task list at the start of Phase 5 |
 | Tasks | `SPEC-NNN-tasks.md`, contracts → tests → implementation, `[P]` for parallel |
@@ -353,7 +355,7 @@ The workflow has ten phases (0–9). The first four exist to make the rest cheap
 | 1 | product-manager | Problem statement, user personas, user stories, acceptance criteria, success metrics |
 | 2 | software-architect | Technical design, API contracts, data model, sequence diagrams, research & assumptions, ADRs |
 | 2 | platform-architect | Infrastructure & Operations section: compute, SLOs, observability, deployment; ADRs for costly-to-reverse infrastructure choices |
-| 2 | devsecops-architect | Security Requirements section: STRIDE, auth, data classification, CI/CD gates; SDRs for security decisions and accepted risk |
+| 2 | devsecops-architect | Security Requirements section: STRIDE, auth, data classification, CI/CD gates; SDRs for deviations and accepted risk |
 | 3 | **You** | Review the completed spec, its decision records, and its declared defaults, then explicitly approve (records become `Accepted`, defaults `Confirmed`) |
 | 4 | qa-engineer | Test plan mapping every acceptance criterion to test cases |
 | 5 | backend / frontend / mobile / data / ml / ai / platform engineers | Implementation that matches the spec exactly |
@@ -372,7 +374,7 @@ A spec that passes Phase 3 must have:
 - Infrastructure section present
 - Security section present (threat model + auth + data classification)
 - A clean consistency pass: no contradictions between design, infrastructure, and security, and no conflict with the project constitution (or a recorded exception)
-- Every significant decision recorded as an ADR or SDR, listed under Decision Records, with irreversible choices and accepted risk named for your approval
+- Every significant decision recorded as an ADR or SDR, and every Epic and ADR registered for Design Review, all listed under Decision Records, with costly-to-reverse choices and accepted risk named for your approval
 - Every row in Declared Defaults confirmed, changed, or promoted; none left `Unconfirmed`
 
 If any of these are missing, the spec goes back. It does not proceed.
@@ -485,6 +487,8 @@ Write an ADR for any decision that is:
 
 Do not write an ADR for implementation details, library version bumps, or decisions that can be freely changed without architectural impact.
 
+Best practices: one decision per ADR; keep it to a page or two; rank the decision drivers; give every considered option, including doing nothing, its pros and cons; say how compliance will be verified; record who was consulted; and never rewrite an accepted ADR, supersede it instead.
+
 ### ADR file location and naming
 
 ```
@@ -502,32 +506,43 @@ The canonical copy is [templates/ADR-template.md](templates/ADR-template.md); `s
 # ADR-NNN: {Decision Title}
 - **Status**: Proposed | Accepted | Deprecated | Superseded by ADR-NNN
 - **Date**: YYYY-MM-DD
-- **Deciders**: [names or roles who own the decision]
-- **Related**: [SPEC-NNN, ADR-NNN, SDR-NNN — or "none"]
-- **Reversibility**: Reversible | Costly to reverse | Irreversible — [one sentence on why]
+- **Deciders**: [names or roles accountable for the decision]
+- **Consulted / Informed**: [people or teams whose input was sought, and who must be told — or "none"]
+- **Related**: [SPEC-NNN, ADR-NNN, SDR-NNN, DR-NNN (Design Review) or DesignReviewExempted; "Supersedes ADR-NNN" when it replaces one — or "none"]
+- **Review date**: [YYYY-MM-DD to revisit the decision — or "none"]
 
 ## Context
-[What forces are in play — technical, business, team. Written so a reader two years from now, without the original conversations, can see why this decision made sense.]
+[The problem and the circumstances and constraints behind it — technical, business, team. State facts neutrally and cite evidence. Written so a reader two years from now, without the original conversations, can see why a decision was needed. One decision per ADR.]
 
-## Decision Drivers
-- [The requirement, constraint, or quality attribute that shaped the choice — cite `AC-`, `G-`, or constitution principle IDs where they exist]
+### Decision drivers
+- [A requirement, constraint, or quality attribute (security, cost, latency, operability, team skills) that shaped the choice, most important first. Cite `AC-`, `G-`, or constitution principle IDs where they exist.]
 
 ## Decision
-[The choice made, stated in one or two sentences, in the active voice: "We will …". While the ADR is `Proposed`, prefill this with the recommended option and list the others under Alternatives Rejected; the human confirms or overrides it at the review gate.]
+[**What**: the architectural decision, in one or two sentences, in the active voice: "We will …". **Why**: the reasons behind it, including the trade-offs weighed against the drivers. While the ADR is `Proposed`, prefill this with the recommended option and list the others under Alternatives Considered; the human confirms or overrides it at the review gate.]
 
 ## Consequences
 ### Positive
-- [What becomes easier]
+- [What becomes easier or better]
 
 ### Negative
-- [What becomes harder or constrained — every ADR has at least one]
+- [What becomes harder or constrained, including new risks and technical debt — every ADR has at least one]
 
-## Alternatives Rejected
+### Long-term impacts
+- [Effects that outlast this release: how costly the decision is to reverse, what may age out and when to revisit it]
+
+### Confirmation
+- [How compliance with the decision is verified: a test, fitness function, CI check, or review step, and who owns it — or "none — judgement call"]
+
+## Alternatives Considered
+### Option: Do nothing
+- **Pros**: [what the status quo gives]
+- **Cons**: [what it costs]
+- **Why not chosen**: [reason]
+
 ### Option: [Name]
-[Why it was not chosen.]
-
-## Confirmation
-[How conformance is verified: a test, fitness function, review check, or "none — judgement call". Name the owner and a review date for decisions that may age out.]
+- **Pros**: [benefits]
+- **Cons**: [costs and risks]
+- **Why not chosen**: [reason]
 ```
 
 ### Writing a good Context section
@@ -539,11 +554,11 @@ Include:
 - The problem the decision was solving
 - Any prior decisions that constrained the options
 
-Do not include: speculation about future requirements, rationale for the decision (that belongs in the Decision section), or options considered (that belongs in Alternatives Rejected).
+Do not include: speculation about future requirements, rationale for the decision (that belongs in the Decision section), or options considered (that belongs in Alternatives Considered).
 
 ### Writing a good Consequences section
 
-Most ADRs only list the positive consequences. This is the most common way ADRs become useless. The negative consequences are what future engineers actually need to know — they are the tradeoffs that future decisions will have to navigate.
+Most ADRs only list the positive consequences. This is the most common way ADRs become useless. The negative consequences are what future engineers actually need to know — they are the tradeoffs that future decisions will have to navigate. Use Long-term impacts for what outlasts the release: how costly the decision is to reverse and when to revisit it.
 
 Be specific: "we accept vendor lock-in to this managed service" is more useful than "there may be some lock-in concerns."
 
@@ -577,30 +592,78 @@ Arcana follows its own rules: see [docs/adr/](docs/adr/) for the decisions behin
 
 ## How to Write an SDR
 
-A Security Decision Record (SDR) is an ADR for security. A spec's Security Requirements say what must hold; an SDR records *why* a security-relevant choice was made and, when risk is left over, who accepted it and until when. SDRs are owned by `devsecops-architect`, live in `docs/sdr/SDR-NNN-{slug}.md`, and use [templates/SDR-template.md](templates/SDR-template.md).
+A Security Decision Record (SDR) is a formal, documented security decision for a finding that cannot be immediately remediated or that needs an alternative approach. It captures the context, justification, risk assessment, and mitigation actions, and gives an audit trail for compliance and annual reviews. SDRs are owned by `devsecops-architect`, live in `docs/sdr/SDR-NNN-{slug}.md`, and use [templates/SDR-template.md](templates/SDR-template.md).
 
-### When to write an SDR
+### Types and when to write one
 
-| Type | Write one when |
-|------|----------------|
-| **Control** | You choose an authentication or authorisation model, token or session design, cryptographic algorithm or key custody, trust boundary, tenant isolation, or data-residency approach |
-| **Risk Acceptance** | A Medium or Low finding from code review or pentest is deferred instead of fixed, or a threat-model row is left without a mitigation |
-| **Exception** | The design breaks a security principle in `specs/CONSTITUTION.md`, or skips a CI/CD gate the spec otherwise requires |
+| Type | When to use | Finding sources |
+|------|-------------|-----------------|
+| **Deviation** | A security control, hardening standard, or best practice cannot be fully implemented and an alternative or exception is required | Benchmark scans (e.g. CIS), cloud advisor checks, image and IaC scans (e.g. Trivy), SAST/DAST tool findings |
+| **Risk Acceptance** | A known vulnerability or risk is formally accepted with defined mitigations and an expiry date | Vulnerability assessments, formal audits and penetration tests, threat risk assessments |
 
-Routine hardening already covered by the Security Requirements section does not need an SDR. Non-security architecture choices belong in an ADR.
+Mis-categorising causes rework and delays approval; when in doubt, consult the security team before raising. Routine hardening already covered by the Security Requirements section does not need an SDR. Security design choices (auth model, token design, crypto) and other architecture choices are ADRs.
 
-### What makes it different from an ADR
+### Purpose
 
-- **Threats and Assets**: ties the decision to STRIDE rows in the spec or to review finding IDs
-- **Security Controls**: maps each control to a standard (OWASP ASVS, SOC2, PCI-DSS, …) and says how it is verified
-- **Residual Risk**: likelihood, impact, rating, and a named person who accepted it
-- **Review by**: Risk Acceptances and Exceptions expire. A lapsed date means the SDR is stale: re-review it, renew it with a new SDR, or fix the underlying risk
+1. **Formal accountability**: every exception or accepted risk is documented, justified, owned by a named risk owner, and approved by the security approving authority (for example the CISO or a delegate)
+2. **Risk visibility**: leadership sees accepted risks and deviations and can prioritise
+3. **Audit trail**: a traceable record for compliance and annual reviews
+4. **Time-bound governance**: Risk Acceptances carry an `Expiry` date of at most 12 months and are renewed rather than forgotten
+5. **Remediation tracking**: each SDR links to a remediation ticket in the issue tracker, so raise, assess, approve, and review are trackable end to end
+
+### What the template adds to an ADR
+
+- **Finding, Justification**: the finding (with CVE, CWE, or rule ID, CVSS score, and exposure), why remediation is not feasible, the alternative, and a realistic timeline
+- **Risk Assessment**: method (for example NIST SP 800-30 or ISO/IEC 27005), treatment option (accept, mitigate, transfer, avoid), and inherent and residual ratings, set by the security team
+- **Mitigation Actions**: defense-in-depth controls mapped to a framework (NIST SP 800-53, ISO/IEC 27001 Annex A, CIS Controls), including existing platform controls and detective controls such as logging and alerting; controls not yet in place are `Proposed-Pending`
+- **Remediation Plan**: the ticket, a target date within the remediation timeline for the severity, and the rule that a ticket is closed only when the finding is fixed or the SDR is approved
+- **Review and Approval**: the Security Champion's first-line review before the security team, and the triggers for early re-evaluation (changed exposure, a public exploit, an incident, a removed compensating control)
+
+### Best practices
+
+- Scope each record to named assets and a period; no blanket approvals.
+- Validate the finding first; discard duplicates and false positives.
+- Treat CVSS as an input to the risk rating, not the rating itself; weigh exposure and known exploitation.
+- Compensating controls must meet the intent of the control they replace.
+- Keep the risk owner (accountable for the risk) separate from the approver.
+
+### Security Champion role in the SDR process
+
+| Activity | What it covers |
+|----------|----------------|
+| Guide SDR type selection | Deviation for benchmark, cloud advisor, scanner, and SAST/DAST findings; Risk Acceptance for vulnerability assessments, formal audits or penetration tests, and threat risk assessments |
+| First-line review | Context, justification, and mitigation actions are complete and proportionate before the SDR reaches the security team. The Champion does not set the risk rating |
+| Ensure defense-in-depth mitigations | Platform controls count as compensating controls; proposed controls can be recorded as pending |
+| Monitor risk acceptance expiry | Flag upcoming expiries so each is remediated or renewed with updated justification; a Critical vulnerability is not recommended for continued acceptance without strong justification |
+| Identify systemic patterns | A deviation raised repeatedly across accounts or services goes to the security lead for a platform-level fix, and is shared with other Champions |
 
 ### SDR lifecycle
 
-Same statuses as an ADR: `Proposed` in Phase 2, `Accepted` when the human approves the spec, `Superseded by SDR-NNN` when replaced. A Critical or High residual risk is never accepted on the human's behalf; it is named at the Phase 3 gate. Findings that Phase 6 defers become Risk Acceptance SDRs. `code-reviewer` flags code that contradicts an `Accepted` SDR and any SDR past its `Review by` date.
+Raise, first-line review, risk assessment, approval, review at expiry. Statuses match an ADR: `Proposed` in Phase 2, `Accepted` when the human approves the spec, `Superseded by SDR-NNN` when replaced. The agents never set a rating or an approval date, and a Critical or High risk is never accepted on the human's behalf; it is named at the Phase 3 gate. Findings that Phase 6 defers become Risk Acceptance SDRs. `code-reviewer` flags code that contradicts an `Accepted` SDR and any Risk Acceptance past its `Expiry` date.
 
 See [docs/sdr/](docs/sdr/) for this repository's own security decisions.
+
+---
+
+## How to Run a Design Review
+
+A Design Review is a regular session (for example weekly) where a technical design is evaluated and refined before or during implementation. All Epics and ADRs must go through one unless Management exempts them; they are labelled `DesignReviewed` or `DesignReviewExempted` accordingly. RFCs and design proposals that affect the overall architecture may be brought too. Work on an Epic can begin before its review, and any change to an Epic's budget must be approved in a session. A quorum, for example at least half of the engineering managers plus the relevant SME, shown by invite acceptance, is needed; otherwise reschedule.
+
+Records live in `docs/design-review/DR-NNN-{slug}.md`, use [templates/DESIGN-REVIEW-template.md](templates/DESIGN-REVIEW-template.md), and are owned by `software-architect`.
+
+### Presenter's guide
+
+1. **Register** at least 2 days before the session. Fill in every field except Outcome, circulate every artefact that supports the discussion as a pre-read, and gather SME input beforehand so a decision can be reached.
+2. **Prepare the key discussions**, the most important part. Write each as: `<Decision Taken> which impacts <Blast Radius> so that <Benefits Of Decision> at the cost of <Costs Of Decision>`. Cover impact on other services or initiatives, costs (man-hours, technical debt, financial), and risk of failing to deliver or of downtime. State the alternatives considered and the question for reviewers.
+3. **Check design readiness**: reliability, security and privacy, performance and scalability, operability, cost, and testing, the pillars of a well-architected review.
+4. **During the session**: about 5 minutes of silent reading, then about 10 minutes of discussion. More time is approved case by case.
+5. **Afterwards**: record the outcome, the rationale and any unresolved dissent, and action items with an owner and due date, then apply the `DesignReviewed` or `DesignReviewExempted` label.
+
+Example key discussion: *To utilise OAuth 2.0 for authentication which impacts all APIs to simplify API authentication at the expense of the convenience of static API keys.*
+
+### Design Review lifecycle
+
+`Registered` when the record is drafted in Phase 2, then `DesignReviewed` or `DesignReviewExempted` once the user reports the session outcome or the exemption and its approver. The agents never set the final status themselves, and the Phase 3 gate does not change it.
 
 ---
 
@@ -665,11 +728,11 @@ uninstall-copilot.sh # removes the installed skills (or --project <repo>)
 
 .claude-plugin/      # Claude Code plugin + marketplace manifests (agents/ and copilot/skills/)
 enterprise/          # managed-settings.json and VS Code settings templates for org rollout
-templates/           # SPEC, ADR, and SDR templates (canonical shapes) and constitution.md (optional project principles)
+templates/           # SPEC, ADR, SDR, and Design Review templates (canonical shapes) and constitution.md (optional project principles)
 specs/               # Arcana's own specs (SPEC-001 introduced Declared Defaults)
 docs/adr/            # Arcana's own Architecture Decision Records
 docs/sdr/            # Arcana's own Security Decision Records
-scripts/validate.py  # CI check: front-matter, agent/skill pairing, spec-template sections, workflow phases
+scripts/validate.py  # CI check: front-matter, agent/skill pairing, spec-template sections, ADR/SDR/Design Review templates and records, workflow phases
 
 LICENSE              # MIT License
 SECURITY.md          # vulnerability disclosure policy

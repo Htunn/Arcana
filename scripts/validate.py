@@ -67,23 +67,57 @@ for role in ("software-architect", "product-manager"):
         for s in sections:
             if f"## {s}" not in text:
                 err(f"{p.relative_to(ROOT)}: spec template section '## {s}' missing")
+        # Metadata fields and the Decision Records header must match the template.
+        for line in template.splitlines():
+            if line.startswith("- **") and line.split("**")[1] in ("Epic", "Budget", "Design Review", "Approver"):
+                if line not in text:
+                    err(f"{p.relative_to(ROOT)}: spec metadata line '{line}' differs from the template")
+        if "| ID | Title | Status | Owner role | Expiry (SDR) / session date (DR) |" not in text:
+            err(f"{p.relative_to(ROOT)}: Decision Records table header differs from the spec template")
 
-# The ADR and SDR templates must appear in the roles that own them, and the orchestrator must use them.
+# The ADR, SDR, and Design Review templates must appear in the roles that own them, and the orchestrator must use them.
 def template_sections(path: str) -> list[str]:
     return re.findall(r"^## (.+)$", (ROOT / path).read_text(encoding="utf-8"), re.M)
 
 
+# The repository is organisation-neutral: no terms tied to a specific organisation.
+ORG_TERMS = re.compile(r"\bGCC\b|govtech|gov\.sg|\bOrbit\b|\bPCSA\b|\bSingapore\b", re.I)
+for md in sorted(ROOT.rglob("*.md")):
+    if ".git" in md.relative_to(ROOT).parts:
+        continue
+    m = ORG_TERMS.search(md.read_text(encoding="utf-8"))
+    if m:
+        err(f"{md.relative_to(ROOT)}: organisation-specific term '{m.group(0)}'")
+
+
 ADR_STATUS = r"(Proposed|Accepted|Deprecated|Superseded by ADR-\d{3})"
 SDR_STATUS = r"(Proposed|Accepted|Deprecated|Superseded by SDR-\d{3})"
+DR_STATUS = r"(Registered|DesignReviewed|DesignReviewExempted)"
 records = {
-    "ADR": ("templates/ADR-template.md", "software-architect", "docs/adr", ADR_STATUS, ["Status", "Date", "Deciders", "Related", "Reversibility"]),
-    "SDR": ("templates/SDR-template.md", "devsecops-architect", "docs/sdr", SDR_STATUS, ["Status", "Date", "Type", "Deciders", "Related", "Review by"]),
+    "ADR": ("templates/ADR-template.md", "software-architect", "docs/adr", ADR_STATUS, ["Status", "Date", "Deciders", "Related"]),
+    "SDR": (
+        "templates/SDR-template.md",
+        "devsecops-architect",
+        "docs/sdr",
+        SDR_STATUS,
+        ["Status", "Date", "Type", "Finding source", "Raised by", "Security Champion", "Risk owner", "Approver", "Remediation ticket", "Related", "Expiry"],
+    ),
+    "DR": (
+        "templates/DESIGN-REVIEW-template.md",
+        "software-architect",
+        "docs/design-review",
+        DR_STATUS,
+        ["Status", "Sprint", "Duration", "Presenter", "Reviewers", "Type", "Session date", "Subject", "Related"],
+    ),
 }
 for kind, (tpl, owner, folder, status_re, fields) in records.items():
     tpl_path = ROOT / tpl
     if not tpl_path.exists():
         err(f"{tpl}: missing")
         continue
+    # Generated records must not name the tooling that produced them.
+    if re.search(r"arcana", tpl_path.read_text(encoding="utf-8"), re.I):
+        err(f"{tpl}: must not mention the tool name")
     sections_k = template_sections(tpl)
     for p in (agents.get(owner), skills.get(owner)):
         if p is None:
@@ -96,10 +130,11 @@ for kind, (tpl, owner, folder, status_re, fields) in records.items():
             err(f"{p.relative_to(ROOT)}: {kind} template missing")
         if tpl_path.read_text(encoding="utf-8").strip() not in text:
             err(f"{p.relative_to(ROOT)}: embedded {kind} template differs from {tpl}")
+    mention = "Design Review" if kind == "DR" else kind
     for role in ("spec-driver",):
         for p in (agents.get(role), skills.get(role)):
-            if p is not None and f"{kind}" not in p.read_text(encoding="utf-8"):
-                err(f"{p.relative_to(ROOT)}: does not mention {kind}s")
+            if p is not None and mention not in p.read_text(encoding="utf-8"):
+                err(f"{p.relative_to(ROOT)}: does not mention {mention}")
 
     seen: set[str] = set()
     for rec in sorted((ROOT / folder).glob(f"{kind}-*.md")):
@@ -126,11 +161,19 @@ for kind, (tpl, owner, folder, status_re, fields) in records.items():
             err(f"{rel}: invalid status '{sm.group(1).strip()}'")
         if kind == "SDR":
             tm = re.search(r"^- \*\*Type\*\*: (.+)$", text, re.M)
-            rv = re.search(r"^- \*\*Review by\*\*: (.+)$", text, re.M)
-            if tm and tm.group(1).strip() not in ("Control", "Risk Acceptance", "Exception"):
+            ex = re.search(r"^- \*\*Expiry\*\*: (.+)$", text, re.M)
+            if tm and tm.group(1).strip() not in ("Deviation", "Risk Acceptance"):
                 err(f"{rel}: invalid type '{tm.group(1).strip()}'")
-            if tm and tm.group(1).strip() != "Control" and rv and not re.match(r"\d{4}-\d{2}-\d{2}", rv.group(1).strip()):
-                err(f"{rel}: Risk Acceptance and Exception need a 'Review by' date")
+            if tm and tm.group(1).strip() == "Risk Acceptance" and ex and not re.match(r"\d{4}-\d{2}-\d{2}", ex.group(1).strip()):
+                err(f"{rel}: Risk Acceptance needs an 'Expiry' date")
+        if kind == "DR":
+            tm = re.search(r"^- \*\*Type\*\*: (.+)$", text, re.M)
+            if tm and tm.group(1).strip() not in ("For Info", "Discussion", "Decision"):
+                err(f"{rel}: invalid type '{tm.group(1).strip()}'")
+            if sm and sm.group(1).strip() == "DesignReviewExempted":
+                ex = re.search(r"^- \*\*Exempted by\*\*: (.+)$", text, re.M)
+                if not ex or ex.group(1).strip().startswith("["):
+                    err(f"{rel}: DesignReviewExempted needs a named 'Exempted by' approver")
 
 # The orchestrator must define the same phases in the agent, the skill, and the README.
 def phases(text: str) -> set[str]:
@@ -172,4 +215,5 @@ if errors:
     sys.exit(1)
 n_adr = len(list((ROOT / "docs/adr").glob("ADR-*.md")))
 n_sdr = len(list((ROOT / "docs/sdr").glob("SDR-*.md")))
-print(f"ok: {len(agents)} agents, {len(skills)} skills, {len(sd_agent)} workflow phases, {n_adr} ADRs, {n_sdr} SDRs")
+n_dr = len(list((ROOT / "docs/design-review").glob("DR-*.md")))
+print(f"ok: {len(agents)} agents, {len(skills)} skills, {len(sd_agent)} workflow phases, {n_adr} ADRs, {n_sdr} SDRs, {n_dr} design reviews")
