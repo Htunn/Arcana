@@ -7,8 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-23
+
 ### Added
 
+- **Google Antigravity support** (`antigravity/`, `install-antigravity.sh`,
+  `uninstall-antigravity.sh`, `scripts/sync_antigravity.py`,
+  [ADR-009](docs/adr/ADR-009-support-antigravity-plugin-and-synced-agents.md)):
+  - Native plugin manifest (`antigravity/plugin.json`) and always-on rule
+    (`antigravity/rules/AGENTS.md`) covering spec-first discipline, the Phase 3
+    gate, no AI commit attribution, and security hygiene.
+  - 16 custom subagents in `antigravity/agents/*.md`, generated from
+    `agents/*.md` with Antigravity tool mappings and `spec-driver` marked
+    `mainAgent: true`.
+  - CI drift check (`scripts/sync_antigravity.py --check`) and manifest/rule/agent
+    validation in `scripts/validate.py` and `.github/workflows/validate.yml`.
+  - User-scope (`~/.gemini/config/plugins/arcana/`) and project-scope
+    (`--project <repo>` → `.agents/plugins/arcana/`) install and uninstall
+    scripts, keeping `copilot/skills/` in place.
 - **Handoff checkpoint**: `specs/SPEC-NNN-handoff.md`, from the new
   `templates/HANDOFF-template.md`, records where the workflow stopped (phase
   and state, one Next Action, in-flight tasks and which tool holds each, IDs
@@ -31,7 +47,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `platform`) and `qa-engineer`: read the handoff file before starting, claim
   tasks under In Flight, and update it before stopping (or report to the
   orchestrator that spawned them).
-- README documents switching coding agents mid-feature.
+- README documents Google Antigravity setup and switching coding agents
+  mid-feature.
+- Cleaned up duplicated lines in `README.md` Files tree and `CONTRIBUTING.md`
+  validator description.
+
 ## [5.0.0] - 2026-12-10
 
 ### Added
@@ -338,7 +358,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Senior Pentester agent covering OWASP Top 10, threat modelling, CVE triage, and
   structured penetration test reports.
 
-[Unreleased]: https://github.com/Htunn/Arcana/compare/v5.0.0...HEAD
+[Unreleased]: https://github.com/Htunn/Arcana/compare/v5.1.0...HEAD
+[5.1.0]: https://github.com/Htunn/Arcana/compare/v5.0.0...v5.1.0
 [5.0.0]: https://github.com/Htunn/Arcana/compare/v4.0.0...v5.0.0
 [4.0.0]: https://github.com/Htunn/Arcana/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/Htunn/Arcana/compare/v2.0.0...v3.0.0

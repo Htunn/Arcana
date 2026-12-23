@@ -40,15 +40,18 @@ Please include as much detail as possible:
 This project ships two kinds of content, and both are considered in scope for
 security reports:
 
-- **Shell scripts** (`install.sh`, `uninstall.sh`, `install-copilot.sh`,
-  `uninstall-copilot.sh`) — these run locally with the permissions of the
+- **Shell and sync scripts** (`install.sh`, `uninstall.sh`, `install-copilot.sh`,
+  `uninstall-copilot.sh`, `install-antigravity.sh`, `uninstall-antigravity.sh`,
+  `scripts/sync_antigravity.py`) — these run locally with the permissions of the
   invoking user. Reports of command injection, path traversal, unsafe
   temp-file handling, or unintended file overwrites are welcome. Scripts are
   linted with [ShellCheck](https://www.shellcheck.net/) in CI; if you find a
   pattern ShellCheck misses, please report it.
-- **Agent and skill definitions** (`agents/*.md`, `copilot/skills/*/SKILL.md`)
-  — these files are loaded as instructions by AI coding agents (Claude Code,
-  GitHub Copilot). A malicious or compromised change to these files could
+- **Agent, skill, and rule definitions** (`agents/*.md`,
+  `copilot/skills/*/SKILL.md`, `antigravity/agents/*.md`,
+  `antigravity/rules/AGENTS.md`, `antigravity/plugin.json`) — these files are
+  loaded as instructions by AI coding agents (Claude Code, GitHub Copilot,
+  Google Antigravity). A malicious or compromised change to these files could
   attempt **prompt injection** — e.g. instructing an agent to exfiltrate
   secrets, run destructive commands, or silently alter its behavior. Reports
   of prompt-injection-capable content, unsafe example commands, or

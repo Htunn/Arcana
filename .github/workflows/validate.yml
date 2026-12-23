@@ -5,19 +5,25 @@ on:
     branches: [main]
     paths:
       - "agents/**"
+      - "antigravity/**"
       - "copilot/**"
       - "templates/**"
       - "docs/**"
       - "scripts/validate.py"
+      - "scripts/sync_antigravity.py"
+      - "VERSION"
       - "README.md"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
       - "agents/**"
+      - "antigravity/**"
       - "copilot/**"
       - "templates/**"
       - "docs/**"
       - "scripts/validate.py"
+      - "scripts/sync_antigravity.py"
+      - "VERSION"
       - "README.md"
       - ".github/workflows/validate.yml"
 
@@ -33,4 +39,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
+      - run: python scripts/sync_antigravity.py --check
       - run: python scripts/validate.py

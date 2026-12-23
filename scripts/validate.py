@@ -2,6 +2,7 @@
 """Validate Arcana agents, skills, templates, and workflow consistency."""
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -9,6 +10,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "scripts"))
+import sync_antigravity  # noqa: E402
+
 errors: list[str] = []
 
 
@@ -228,10 +233,90 @@ for role in (*ENGINEERS, "qa-engineer"):
         if p is not None and "-handoff.md" not in p.read_text(encoding="utf-8"):
             err(f"{p.relative_to(ROOT)}: does not mention the handoff file (SPEC-NNN-handoff.md)")
 
+# Antigravity plugin manifest, always-on rules, and generated custom agents.
+AGY_DIR = ROOT / "antigravity"
+AGY_ALLOWED_MANIFEST_FIELDS = {
+    "name",
+    "displayName",
+    "version",
+    "description",
+    "author",
+    "homepage",
+    "repository",
+    "logo",
+    "suggestedPrompts",
+    "disabled",
+}
+agy_manifest_path = AGY_DIR / "plugin.json"
+if not agy_manifest_path.exists():
+    err("antigravity/plugin.json: missing")
+else:
+    try:
+        agy_manifest = json.loads(agy_manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        err(f"antigravity/plugin.json: invalid JSON ({e})")
+        agy_manifest = {}
+    if isinstance(agy_manifest, dict):
+        unknown = sorted(set(agy_manifest) - AGY_ALLOWED_MANIFEST_FIELDS)
+        if unknown:
+            err(f"antigravity/plugin.json: unsupported top-level fields: {', '.join(unknown)}")
+        for k in ("name", "description", "version"):
+            if not agy_manifest.get(k):
+                err(f"antigravity/plugin.json: missing '{k}'")
+        repo_version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        if agy_manifest.get("version") and agy_manifest["version"] != repo_version:
+            err(f"antigravity/plugin.json: version '{agy_manifest['version']}' does not match VERSION '{repo_version}'")
+        prompts = agy_manifest.get("suggestedPrompts")
+        if prompts is not None:
+            if not isinstance(prompts, list) or len(prompts) > 3 or not all(isinstance(s, str) and s.strip() for s in prompts):
+                err("antigravity/plugin.json: 'suggestedPrompts' must be a list of at most 3 non-empty strings")
+    else:
+        err("antigravity/plugin.json: root must be a JSON object")
+
+agy_rules_path = AGY_DIR / "rules" / "AGENTS.md"
+if not agy_rules_path.exists():
+    err("antigravity/rules/AGENTS.md: missing")
+else:
+    rules_bytes = agy_rules_path.read_bytes()
+    if len(rules_bytes) > 24000:
+        err(f"antigravity/rules/AGENTS.md: exceeds Antigravity 24,000-byte per-file rule limit ({len(rules_bytes)} bytes)")
+    rules_text = rules_bytes.decode("utf-8")
+    if rules_text.startswith("---\n"):
+        err("antigravity/rules/AGENTS.md: plugin rules/AGENTS.md must be plain markdown without YAML front-matter")
+    if "## Git Commit Policy" not in rules_text:
+        err("antigravity/rules/AGENTS.md: missing '## Git Commit Policy' section")
+
+agy_agents = {p.stem: p for p in sorted((AGY_DIR / "agents").glob("*.md"))}
+for name in sorted(set(agents) ^ set(agy_agents)):
+    err(f"'{name}' exists in {'agents' if name in agents else 'antigravity/agents'} only; Antigravity agents must match agents/")
+for name, p in agy_agents.items():
+    fm = front_matter(p)
+    need(p, fm, ["name", "description", "model", "commandExecutionPolicy", "tools"])
+    for bool_key in ("subagent", "mainAgent"):
+        if not isinstance(fm.get(bool_key), bool):
+            err(f"{p.relative_to(ROOT)}: front-matter '{bool_key}' must be a boolean")
+    if fm.get("name") != name:
+        err(f"{p.relative_to(ROOT)}: name '{fm.get('name')}' does not match file name")
+    tools = fm.get("tools")
+    if isinstance(tools, list):
+        bad_tools = [t for t in tools if t not in sync_antigravity.ALLOWED_ANTIGRAVITY_TOOLS]
+        if bad_tools:
+            err(f"{p.relative_to(ROOT)}: unsupported Antigravity tool(s): {', '.join(map(str, bad_tools))}")
+    else:
+        err(f"{p.relative_to(ROOT)}: 'tools' must be a list")
+    if "## Git Commit Policy" not in p.read_text(encoding="utf-8"):
+        err(f"{p.relative_to(ROOT)}: missing '## Git Commit Policy' section")
+
+for drift_issue in sync_antigravity.check_drift():
+    err(drift_issue)
+
 if errors:
     print("\n".join(f"ERROR: {e}" for e in errors))
     sys.exit(1)
 n_adr = len(list((ROOT / "docs/adr").glob("ADR-*.md")))
 n_sdr = len(list((ROOT / "docs/sdr").glob("SDR-*.md")))
 n_dr = len(list((ROOT / "docs/design-review").glob("DR-*.md")))
-print(f"ok: {len(agents)} agents, {len(skills)} skills, {len(sd_agent)} workflow phases, {n_adr} ADRs, {n_sdr} SDRs, {n_dr} design reviews")
+print(
+    f"ok: {len(agents)} agents, {len(skills)} skills, {len(agy_agents)} antigravity agents, "
+    f"{len(sd_agent)} workflow phases, {n_adr} ADRs, {n_sdr} SDRs, {n_dr} design reviews"
+)

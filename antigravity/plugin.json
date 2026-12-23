@@ -1,0 +1,17 @@
+{
+  "name": "arcana",
+  "displayName": "Arcana",
+  "version": "5.1.0",
+  "description": "Spec-driven development roles and workflow for AI agents: product, architecture, platform, security, engineering (backend, frontend, mobile, data, ML, AI), QA, and release.",
+  "author": {
+    "name": "Htunn",
+    "url": "https://github.com/Htunn"
+  },
+  "homepage": "https://github.com/Htunn/Arcana",
+  "repository": "https://github.com/Htunn/Arcana",
+  "suggestedPrompts": [
+    "Use spec-driver to start a spec for a new feature",
+    "Review specs/SPEC-001.md with devsecops-architect for security gaps",
+    "Audit src/ for security, refactoring, and maintainability issues with code-reviewer"
+  ]
+}
