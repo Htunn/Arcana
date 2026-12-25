@@ -89,7 +89,7 @@ The installer also disables Claude Code's AI commit/PR attribution by merging th
 { "attribution": { "commit": "", "pr": "", "sessionUrl": false }, "includeCoAuthoredBy": false }
 ```
 
-Pass `--keep-attribution` to skip this. To install into a repository instead of your user profile (so the whole team gets the agents when they clone it), run `./install.sh --project /path/to/repo` and commit `.claude/agents/` and `.claude/settings.json`.
+Pass `--keep-attribution` to skip attribution changes, or `--no-hooks` to skip installing the `SessionStart`/`Stop` handoff hooks (which discover colocated `SPEC-NNN-handoff.md` files and issue a single-pass `Stop` reminder when a spec modified in the session lacks a handoff update). To install into a repository instead of your user profile (so the whole team gets the agents and hooks when they clone it), run `./install.sh --project /path/to/repo` and commit `.claude/agents/`, `.claude/hooks/`, and `.claude/settings.json`.
 
 ### Update
 
@@ -131,7 +131,7 @@ Run from the cloned repo — no project path needed, this installs once for your
 
 This creates `<name>/SKILL.md` for all 16 roles under each of the global skill directories listed above (`~/.claude` honors `CLAUDE_CONFIG_DIR`).
 
-To install into a repository instead, run `./install-copilot.sh --project /path/to/repo`; skills are written to `.github/skills/` and `.claude/skills/` for you to commit.
+To install into a repository instead, run `./install-copilot.sh --project /path/to/repo`; skills are written to `.github/skills/` and `.claude/skills/`, along with the always-on handoff rule (`.github/instructions/arcana-handoff.instructions.md`) and Agent Hooks (`.github/hooks/arcana-handoff.json` + scripts — pass `--no-hooks` to skip hooks).
 
 ### Update
 
@@ -209,7 +209,7 @@ Skill frontmatter follows the [Agent Skills specification](https://agentskills.i
 |---|---|---|---|
 | Parallel architect spawning | Automatic | Three manual `/skill` calls in separate tabs | Automatic (`invoke_subagent`) |
 | Phase auto-progression | Automatic | Manual — one `/skill` call per phase | Automatic (`spec-driver` primary agent) |
-| Enforced Phase 3 review gate | Orchestrator halts | Developer-enforced (stop before `/backend-engineer`) | Orchestrator halts + `rules/AGENTS.md` |
+| Enforced Phase 3 review gate | Orchestrator halts + `SessionStart`/`Stop` hooks | Developer-enforced + always-on `.github/instructions/` & hooks (project install) | Orchestrator halts + `rules/AGENTS.md` + `SessionStart`/`Stop` hooks |
 | Per-role model selection | `model: inherit` (follows the session / org-allowed model) | Global VS Code setting only | `model: inherit` |
 | Isolated subagent execution | `Agent` tool | `context: fork` in skills | `invoke_subagent` |
 

@@ -17,6 +17,15 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+rmdir_if_empty() {
+  local dir="$1"
+  local label="$2"
+  if [[ -d "$dir" ]] && [[ -z "$(ls -A "$dir")" ]]; then
+    rmdir "$dir"
+    echo "  removed  $label (empty)"
+  fi
+}
+
 if [[ -n "$PROJECT_DIR" ]]; then
   [[ -d "$PROJECT_DIR" ]] || { echo "Not a directory: $PROJECT_DIR" >&2; exit 1; }
   PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
@@ -44,17 +53,33 @@ for skills_dir in "${SKILL_DIRS[@]}"; do
       rm "$target_skill"
       echo "  removed  $rel_dir/$skill_name/SKILL.md"
     fi
-    if [[ -d "$target_skill_dir" ]] && [[ -z "$(ls -A "$target_skill_dir")" ]]; then
-      rmdir "$target_skill_dir"
-      echo "  removed  $rel_dir/$skill_name/ (empty)"
+    rmdir_if_empty "$target_skill_dir" "$rel_dir/$skill_name/"
+  done
+  rmdir_if_empty "$skills_dir" "$rel_dir/"
+done
+
+if [[ -n "$PROJECT_DIR" ]]; then
+  if [[ -f "$PROJECT_DIR/.github/instructions/arcana-handoff.instructions.md" ]]; then
+    rm "$PROJECT_DIR/.github/instructions/arcana-handoff.instructions.md"
+    echo "  removed  .github/instructions/arcana-handoff.instructions.md"
+  fi
+  rmdir_if_empty "$PROJECT_DIR/.github/instructions" ".github/instructions/"
+
+  for f in \
+    "$PROJECT_DIR/.github/hooks/arcana-handoff.json" \
+    "$PROJECT_DIR/.github/hooks/scripts/handoff_hook.py" \
+    "$PROJECT_DIR/.github/hooks/scripts/spec_status.py"; do
+    if [[ -f "$f" ]]; then
+      rm "$f"
+      echo "  removed  ${f#"$PROJECT_DIR/"}"
     fi
   done
-  # Remove skills dir if now empty
-  if [[ -d "$skills_dir" ]] && [[ -z "$(ls -A "$skills_dir")" ]]; then
-    rmdir "$skills_dir"
-    echo "  removed  $rel_dir/ (empty)"
+  if [[ -d "$PROJECT_DIR/.github/hooks/scripts/__pycache__" ]]; then
+    rm -rf "$PROJECT_DIR/.github/hooks/scripts/__pycache__"
   fi
-done
+  rmdir_if_empty "$PROJECT_DIR/.github/hooks/scripts" ".github/hooks/scripts/"
+  rmdir_if_empty "$PROJECT_DIR/.github/hooks" ".github/hooks/"
+fi
 
 echo ""
 echo "Done."

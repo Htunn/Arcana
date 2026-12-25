@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -B .github/hooks/scripts/handoff_hook.py --host copilot session-start",
+        "timeoutSec": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 -B .github/hooks/scripts/handoff_hook.py --host copilot stop",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

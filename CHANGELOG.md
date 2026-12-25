@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Cross-host handoff enforcement for Claude Code and GitHub Copilot** (matching Antigravity's `SPEC-002` fix):
+  - Shared pure Python 3.8+ stdlib hook adapter (`scripts/handoff_hook.py`) supporting `--host claude` and `--host copilot` for `SessionStart` and single-pass `Stop` checks (`stop_hook_active` loop guard, fail-open, `0600` state files).
+  - Claude Code plugin hooks (`hooks/hooks.json`) and automatic hook install/uninstall in `install.sh` / `uninstall.sh` (opt out with `--no-hooks`).
+  - GitHub Copilot always-on instruction (`copilot/instructions/arcana-handoff.instructions.md`) and Agent Hooks config (`copilot/hooks/arcana-handoff.json`) installed in project scope by `install-copilot.sh --project <repo>` and removed cleanly by `uninstall-copilot.sh` (opt out with `--no-hooks`).
+  - Unit tests (`tests/test_handoff_hook.py`) and CI smoke tests covering Claude Code and GitHub Copilot hooks/instructions.
 - **Reliable handoff enforcement & Antigravity lifecycle hooks** (`SPEC-002`, ADR-010, SDR-003):
   - Shared pure Python 3.8+ stdlib helper (`scripts/spec_status.py`) for recursive spec/handoff discovery across nested and gitignored directories (e.g. `specs/`, `docs/specs/`), staleness detection, and standalone `~/.agents/skills/` duplicate/provenance checks.
   - Enabled-by-default Antigravity plugin hooks (`antigravity/hooks.json` and `antigravity/hooks/arcana_hook.py`): `SessionStart` surfaces discovered specs, handoff states, and shadowed duplicate skills; `Stop` performs a single-pass continuation reminder (guarded by `continuationActive`) when a spec modified in the session lacks an updated handoff. Both hooks fail open and run with `-B`.
@@ -29,6 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Added `## Handoff Checkpoint` to the remaining 7 roles (`code-reviewer`, `devsecops-architect`, `pentester`, `platform-architect`, `product-manager`, `release-engineer`, `software-architect`) in `agents/` and `copilot/skills/`, and re-synced `antigravity/agents/` so all 16 roles enforce colocated `SPEC-NNN-handoff.md` checkpoints.
+- `scripts/validate.py` now checks all 16 roles for `-handoff.md`, validates `hooks/hooks.json`, `copilot/hooks/arcana-handoff.json`, and `copilot/instructions/arcana-handoff.instructions.md`, and runs stdlib-only AST/security checks on `scripts/handoff_hook.py`.
+- Updated `SECURITY.md` and `README.md` for Claude Code and Copilot handoff hooks/instructions.
 - Updated `antigravity/rules/AGENTS.md` to require creating and updating a colocated `SPEC-NNN-handoff.md` beside `SPEC-NNN-*.md` even outside `/spec-driver`.
 - Updated `spec-driver`, engineer roles, and `qa-engineer` (and re-synced `antigravity/agents/*.md`) to use colocated `SPEC-NNN-handoff.md` paths instead of hardcoded `specs/`.
 - Expanded `SECURITY.md` scope to include `antigravity/hooks.json`, `antigravity/hooks/arcana_hook.py`, and `scripts/spec_status.py`.

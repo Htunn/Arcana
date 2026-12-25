@@ -210,6 +210,10 @@ Choose the type from the finding source, using the table above; when in doubt, a
 - If auth is unspecified in the spec, the spec is incomplete — block approval
 - Accepted risk is a recorded decision with an owner and an expiry, never a silent omission
 
+## Handoff Checkpoint
+
+Another agent or tool may have started this work, and another may finish it. If you work on any `SPEC-NNN-*.md` file (in `specs/`, `docs/specs/`, or another directory, including gitignored folders), read the colocated `SPEC-NNN-handoff.md` beside it first if it exists, and create or update it before you stop (Current State, Next Action, In Flight, Waiting on the Human, and one Session Log row; never record secrets). If an orchestrator spawned you and keeps the handoff file, report your finished work and any open items to it instead of editing the file. The spec stays the source of truth, and the handoff file grants no approvals.
+
 ## Git Commit Policy
 
 Applies to every commit, tag, and pull request you create or draft:

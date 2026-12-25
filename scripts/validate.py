@@ -229,7 +229,7 @@ else:
     for p in (agents.get("spec-driver"), skills.get("spec-driver")):
         if p is not None and handoff.strip() not in p.read_text(encoding="utf-8"):
             err(f"{p.relative_to(ROOT)}: embedded handoff template differs from templates/HANDOFF-template.md")
-for role in (*ENGINEERS, "qa-engineer"):
+for role in agents:
     for p in (agents.get(role), skills.get(role)):
         if p is not None and "-handoff.md" not in p.read_text(encoding="utf-8"):
             err(f"{p.relative_to(ROOT)}: does not mention the handoff file (SPEC-NNN-handoff.md)")
@@ -309,6 +309,45 @@ repo_version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 changelog_text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 if not re.search(rf"^## \[{re.escape(repo_version)}\](?:\s|$)", changelog_text, re.M):
     err(f"CHANGELOG.md: missing release heading '## [{repo_version}]' matching VERSION")
+
+# Claude Code plugin hooks and GitHub Copilot instructions/hooks validation.
+claude_hooks_path = ROOT / "hooks" / "hooks.json"
+if not claude_hooks_path.exists():
+    err("hooks/hooks.json: missing")
+else:
+    try:
+        ch = json.loads(claude_hooks_path.read_text(encoding="utf-8"))
+        if not isinstance(ch, dict) or not isinstance(ch.get("hooks"), dict):
+            err("hooks/hooks.json: must contain a top-level 'hooks' object")
+        else:
+            for ev in ("SessionStart", "Stop"):
+                if ev not in ch["hooks"] or not isinstance(ch["hooks"][ev], list):
+                    err(f"hooks/hooks.json: missing '{ev}' hook list")
+    except json.JSONDecodeError as e:
+        err(f"hooks/hooks.json: invalid JSON ({e})")
+
+copilot_hooks_path = ROOT / "copilot" / "hooks" / "arcana-handoff.json"
+if not copilot_hooks_path.exists():
+    err("copilot/hooks/arcana-handoff.json: missing")
+else:
+    try:
+        cph = json.loads(copilot_hooks_path.read_text(encoding="utf-8"))
+        if not isinstance(cph, dict) or not isinstance(cph.get("hooks"), dict):
+            err("copilot/hooks/arcana-handoff.json: must contain a top-level 'hooks' object")
+        else:
+            for ev in ("SessionStart", "Stop"):
+                if ev not in cph["hooks"] or not isinstance(cph["hooks"][ev], list):
+                    err(f"copilot/hooks/arcana-handoff.json: missing '{ev}' hook list")
+    except json.JSONDecodeError as e:
+        err(f"copilot/hooks/arcana-handoff.json: invalid JSON ({e})")
+
+copilot_instr_path = ROOT / "copilot" / "instructions" / "arcana-handoff.instructions.md"
+if not copilot_instr_path.exists():
+    err("copilot/instructions/arcana-handoff.instructions.md: missing")
+else:
+    ci_text = copilot_instr_path.read_text(encoding="utf-8")
+    if "SPEC-NNN-handoff.md" not in ci_text or "beside" not in ci_text:
+        err("copilot/instructions/arcana-handoff.instructions.md: must mandate colocated SPEC-NNN-handoff.md beside SPEC-NNN-*.md")
 
 # Guard against stale pre-v5.0.0 SDR field wording regressing into active prompts or templates.
 for scan_root in (ROOT / "agents", ROOT / "copilot" / "skills", AGY_DIR, ROOT / "templates"):
@@ -406,7 +445,7 @@ else:
     else:
         err("antigravity/hooks.json: root must be a JSON object")
 
-for py_rel in ("scripts/spec_status.py", "antigravity/hooks/arcana_hook.py"):
+for py_rel in ("scripts/spec_status.py", "scripts/handoff_hook.py", "antigravity/hooks/arcana_hook.py"):
     py_path = ROOT / py_rel
     if not py_path.is_file():
         err(f"{py_rel}: missing")
