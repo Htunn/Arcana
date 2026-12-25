@@ -1,0 +1,19 @@
+{
+  "arcana-handoff": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -B ./hooks/arcana_hook.py session-start",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 -B ./hooks/arcana_hook.py stop",
+        "timeout": 10
+      }
+    ]
+  }
+}

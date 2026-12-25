@@ -10,6 +10,7 @@ usage() {
 Usage: ./uninstall-antigravity.sh [--project <repo-path>]
 
 Removes the Arcana Google Antigravity plugin files installed by ./install-antigravity.sh.
+Never removes standalone skills in ~/.agents/skills/.
 
   (default)              User scope: \${ANTIGRAVITY_CONFIG_DIR:-~/.gemini/config}/plugins/arcana/
   --project <repo-path>  Project scope: <repo-path>/.agents/plugins/arcana/
@@ -60,8 +61,21 @@ rmdir_if_empty() {
 }
 
 remove_file "$PLUGIN_DIR/plugin.json" "$rel_plugin_dir/plugin.json"
+remove_file "$PLUGIN_DIR/hooks.json" "$rel_plugin_dir/hooks.json"
 remove_file "$PLUGIN_DIR/rules/AGENTS.md" "$rel_plugin_dir/rules/AGENTS.md"
 rmdir_if_empty "$PLUGIN_DIR/rules" "$rel_plugin_dir/rules/"
+
+remove_file "$PLUGIN_DIR/hooks/arcana_hook.py" "$rel_plugin_dir/hooks/arcana_hook.py"
+if [[ -d "$PLUGIN_DIR/hooks/__pycache__" ]]; then
+  rm -rf "$PLUGIN_DIR/hooks/__pycache__"
+fi
+rmdir_if_empty "$PLUGIN_DIR/hooks" "$rel_plugin_dir/hooks/"
+
+remove_file "$PLUGIN_DIR/scripts/spec_status.py" "$rel_plugin_dir/scripts/spec_status.py"
+if [[ -d "$PLUGIN_DIR/scripts/__pycache__" ]]; then
+  rm -rf "$PLUGIN_DIR/scripts/__pycache__"
+fi
+rmdir_if_empty "$PLUGIN_DIR/scripts" "$rel_plugin_dir/scripts/"
 
 for f in "$AGY_DIR/agents/"*.md; do
   [[ -f "$f" ]] || continue

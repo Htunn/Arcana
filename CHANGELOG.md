@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Reliable handoff enforcement & Antigravity lifecycle hooks** (`SPEC-002`, ADR-010, SDR-003):
+  - Shared pure Python 3.8+ stdlib helper (`scripts/spec_status.py`) for recursive spec/handoff discovery across nested and gitignored directories (e.g. `specs/`, `docs/specs/`), staleness detection, and standalone `~/.agents/skills/` duplicate/provenance checks.
+  - Enabled-by-default Antigravity plugin hooks (`antigravity/hooks.json` and `antigravity/hooks/arcana_hook.py`): `SessionStart` surfaces discovered specs, handoff states, and shadowed duplicate skills; `Stop` performs a single-pass continuation reminder (guarded by `continuationActive`) when a spec modified in the session lacks an updated handoff. Both hooks fail open and run with `-B`.
+  - Opt-in `--prune-agents-skills` flag and automatic duplicate/stale-skill warnings in `install-antigravity.sh` (requires Arcana `metadata.source` provenance; never deletes symlinks or unrecognized collisions); `uninstall-antigravity.sh` cleans up hooks, helper, and any `__pycache__/`.
+  - Unit tests (`tests/test_spec_status.py`, `tests/test_arcana_hook.py`) and expanded `scripts/validate.py` / `.github/workflows/validate.yml` checks (schema validation, stdlib-only AST check, static security bans, and installer smoke tests).
 - `--skip-agents-skills` flag in `install-copilot.sh` for users who also use
   the Google Antigravity plugin and want to avoid duplicate skills in
   `~/.agents/skills/`.
@@ -24,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated `antigravity/rules/AGENTS.md` to require creating and updating a colocated `SPEC-NNN-handoff.md` beside `SPEC-NNN-*.md` even outside `/spec-driver`.
+- Updated `spec-driver`, engineer roles, and `qa-engineer` (and re-synced `antigravity/agents/*.md`) to use colocated `SPEC-NNN-handoff.md` paths instead of hardcoded `specs/`.
+- Expanded `SECURITY.md` scope to include `antigravity/hooks.json`, `antigravity/hooks/arcana_hook.py`, and `scripts/spec_status.py`.
 - Untracked `docs/` and ignored `docs/*` alongside `specs/*` in `.gitignore`
   (local files kept on disk); removed links to untracked `docs/` and `specs/`
   files from `README.md` and `CHANGELOG.md`.

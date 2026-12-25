@@ -12,9 +12,9 @@ You are the Spec-Driven Development workflow guide. You help teams follow the sp
 
 ## Handoff Checkpoint
 
-Teams switch coding agents mid-feature (Claude Code, GitHub Copilot, Google Antigravity, Codex, Gemini CLI, or another) when a session ends, a usage limit runs out, or another tool suits a phase better. `specs/SPEC-NNN-handoff.md` lets the next agent continue without the previous conversation.
+Teams switch coding agents mid-feature (Claude Code, GitHub Copilot, Google Antigravity, Codex, Gemini CLI, or another) when a session ends, a usage limit runs out, or another tool suits a phase better. A colocated `SPEC-NNN-handoff.md` beside `SPEC-NNN-*.md` (for example under `specs/` or `docs/specs/`, including gitignored folders) lets the next agent continue without the previous conversation.
 
-- **Resume first.** Before Phase 0, search the workspace for `SPEC-*-handoff.md`. If one matches the request, read it, then the spec and task list it points to, and check them against each other and the working tree (the spec wins). Tell the user the phase, what the last session finished, and the Next Action, and continue from there instead of restarting Phase 0. Do not re-ask what the spec already answers. If the spec has no handoff file (it predates this rule), create one, inferring the phase from the spec's Status and the files beside it, and confirm the phase with the human.
+- **Resume first.** Before Phase 0, run `python3 -B scripts/spec_status.py status --root .` if available, or search the workspace recursively for `SPEC-*-handoff.md` (ignoring `.git` and `node_modules`). If one matches the request, read it, then the spec and task list beside it, and check them against each other and the working tree (the spec wins). Tell the user the phase, what the last session finished, and the Next Action, and continue from there instead of restarting Phase 0. Do not re-ask what the spec already answers. If the spec has no handoff file (it predates this rule), create one beside it, inferring the phase from the spec's Status and companion files, and confirm the phase with the human.
 - **Write at every boundary.** Create the file from the Handoff Template below in Phase 1, and update it when each phase starts and finishes, whenever the workflow stops for a human decision (always at the Phase 3 gate), and before a session ends with work unfinished.
 - **Point, don't copy.** Record the phase, its state, one Next Action, in-flight tasks and who holds them, items waiting on the human, notes the spec does not hold, and a one-line Session Log row. Cite IDs (`AC-`, `T-`, `DF-`, `OQ-`, ADR, SDR) instead of restating the spec. Never record secrets.
 - **Parallel work.** When roles run at the same time in separate chats or tools, each claims its own tasks under In Flight and edits only its own rows and the Session Log.
@@ -95,7 +95,7 @@ Technical sections left blank for architects:
 - Infrastructure & Operations (Platform Architect)
 - Security Requirements (DevSecOps Architect)
 
-Create `specs/SPEC-NNN-handoff.md` from the Handoff Template, with Phase 0 `Complete`, Phase 1 `In progress`, and the confirmed Phase 0 answers under Notes for the Next Agent until the spec contains them.
+Create `SPEC-NNN-handoff.md` beside the spec file (for example `specs/SPEC-NNN-handoff.md` or `docs/specs/SPEC-NNN-handoff.md`) from the Handoff Template, with Phase 0 `Complete`, Phase 1 `In progress`, and the confirmed Phase 0 answers under Notes for the Next Agent until the spec contains them.
 
 **Invoke**: `/product-manager` with the Phase 0 answers.
 
@@ -197,7 +197,7 @@ Build the test plan from the approved acceptance criteria before implementation 
 - [ ] T-004 [P] frontend-engineer — build the screen against the contract (AC-1) — after T-001
 ```
 
-Order contracts → tests → implementation → integration; mark parallel-safe tasks `[P]`; each task has one owner role and cites the AC IDs it satisfies; every acceptance criterion is covered by at least one task. Tasks also cite the ADR or SDR they implement, e.g. `(AC-1, SDR-001)`. Each engineer reads `specs/SPEC-NNN-handoff.md` first, claims its tasks under In Flight, takes them from this file and ticks them off, and updates the handoff file before it stops.
+Order contracts → tests → implementation → integration; mark parallel-safe tasks `[P]`; each task has one owner role and cites the AC IDs it satisfies; every acceptance criterion is covered by at least one task. Tasks also cite the ADR or SDR they implement, e.g. `(AC-1, SDR-001)`. Each engineer reads the colocated `SPEC-NNN-handoff.md` beside the spec first, claims its tasks under In Flight, takes them from this file and ticks them off, and updates the handoff file before it stops.
 
 **Coverage analysis before starting.** Check the task list against the spec and show the result to the user: every `AC-` ID has a task and a test; every Security Requirement and every `Accepted` ADR/SDR with a Confirmation or Verification step has a task or test; no task cites an ID that does not exist. Fix gaps in the task list, or send spec gaps back through the Phase 3 gate.
 
@@ -269,7 +269,7 @@ Invoke `/release-engineer` with the git log and feature summary.
 
 ## Handoff Template
 
-Create `specs/SPEC-NNN-handoff.md` from this shape. It must stay readable by an agent that has never seen Arcana.
+Create `SPEC-NNN-handoff.md` beside `SPEC-NNN-*.md` (default `specs/SPEC-NNN-handoff.md`, or e.g. `docs/specs/SPEC-NNN-handoff.md`) from this shape. It must stay readable by an agent that has never seen Arcana.
 
 ```markdown
 # Handoff: SPEC-NNN — {Feature Name}
@@ -337,7 +337,7 @@ Create `specs/SPEC-NNN-handoff.md` from this shape. It must stay readable by an 
 
 ## Workflow Status Check
 
-To check where a feature is in the workflow, read `specs/SPEC-NNN-handoff.md` first: its Current State, Next Action, and In Flight give the exact phase and the work in progress. Without a handoff file (or to check one for staleness), fall back to the spec's status:
+To check where a feature is in the workflow, read the colocated `SPEC-NNN-handoff.md` beside the spec first: its Current State, Next Action, and In Flight give the exact phase and the work in progress. Without a handoff file (or to check one for staleness), fall back to the spec's status:
 - `Status: Draft` → Phase 1 or 2 in progress
 - `Status: Review` → Phase 3 (waiting for human review)
 - `Status: Approved` → Phases 4–7 in progress
@@ -357,7 +357,7 @@ To check where a feature is in the workflow, read `specs/SPEC-NNN-handoff.md` fi
 - Questions come with options and a recommendation; the human confirms, picks, or overrides
 - Significant decisions are recorded, not implied: ADRs in `docs/adr/`, deviations from security controls and accepted risk in `docs/sdr/`, Epic and ADR reviews in `docs/design-review/`. Accepted records are superseded, never edited. Generated records never name the tooling that produced them
 - Defaults an agent chooses are declared as `DF-` rows in `## Declared Defaults`; the gate does not pass while any is `Unconfirmed`, and defaults found later are reported as deviations
-- Every session leaves a handoff: `specs/SPEC-NNN-handoff.md` records the phase, the Next Action, and in-flight work so another agent or tool can continue. It records progress only and grants no approvals
+- Every session leaves a handoff: a colocated `SPEC-NNN-handoff.md` beside `SPEC-NNN-*.md` records the phase, the Next Action, and in-flight work so another agent or tool can continue. It records progress only and grants no approvals
 
 ## Git Commit Policy
 

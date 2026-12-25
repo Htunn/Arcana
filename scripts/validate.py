@@ -2,6 +2,7 @@
 """Validate Arcana agents, skills, templates, and workflow consistency."""
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -335,6 +336,108 @@ else:
         err("antigravity/rules/AGENTS.md: plugin rules/AGENTS.md must be plain markdown without YAML front-matter")
     if "## Git Commit Policy" not in rules_text:
         err("antigravity/rules/AGENTS.md: missing '## Git Commit Policy' section")
+    if "SPEC-NNN-handoff.md" not in rules_text or "beside" not in rules_text:
+        err("antigravity/rules/AGENTS.md: must mandate colocated SPEC-NNN-handoff.md beside SPEC-NNN-*.md")
+
+# Antigravity hooks.json schema and stdlib-only Python runtime safety checks.
+STDLIB_MODULES = set(getattr(sys, "stdlib_module_names", ())) | {
+    "__future__",
+    "argparse",
+    "dataclasses",
+    "datetime",
+    "hashlib",
+    "json",
+    "os",
+    "pathlib",
+    "re",
+    "shutil",
+    "spec_status",
+    "sys",
+    "tempfile",
+    "time",
+    "typing",
+}
+if sys.version_info < (3, 10):
+    STDLIB_MODULES |= {"os", "sys"}
+ALLOWED_HOOK_EVENTS = {"SessionStart", "PreToolUse", "PostToolUse", "PreInvocation", "PostInvocation", "Stop"}
+hooks_path = AGY_DIR / "hooks.json"
+if not hooks_path.exists():
+    err("antigravity/hooks.json: missing")
+else:
+    try:
+        hooks_data = json.loads(hooks_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        err(f"antigravity/hooks.json: invalid JSON ({e})")
+        hooks_data = {}
+    if isinstance(hooks_data, dict):
+        for hook_name, cfg in hooks_data.items():
+            if not isinstance(cfg, dict):
+                err(f"antigravity/hooks.json: hook '{hook_name}' must be an object")
+                continue
+            for ev, handlers in cfg.items():
+                if ev == "enabled":
+                    if not isinstance(handlers, bool):
+                        err(f"antigravity/hooks.json: '{hook_name}.enabled' must be a boolean")
+                    continue
+                if ev not in ALLOWED_HOOK_EVENTS:
+                    err(f"antigravity/hooks.json: unsupported event '{ev}' in '{hook_name}'")
+                    continue
+                if not isinstance(handlers, list):
+                    err(f"antigravity/hooks.json: '{hook_name}.{ev}' must be a list")
+                    continue
+                for h in handlers:
+                    if not isinstance(h, dict):
+                        err(f"antigravity/hooks.json: handler in '{hook_name}.{ev}' must be an object")
+                        continue
+                    if h.get("type", "command") != "command":
+                        err(f"antigravity/hooks.json: unsupported handler type '{h.get('type')}' in '{hook_name}.{ev}'")
+                    cmd = h.get("command", "")
+                    if not isinstance(cmd, str) or not cmd.strip():
+                        err(f"antigravity/hooks.json: missing command in '{hook_name}.{ev}'")
+                    else:
+                        if re.search(r"\b(curl|wget)\b|/\.\./|\|\s*sh|\|\s*bash", cmd):
+                            err(f"antigravity/hooks.json: unsafe command pattern in '{hook_name}.{ev}': {cmd}")
+                        rel_match = re.search(r"\./([A-Za-z0-9_./-]+\.py)", cmd)
+                        if rel_match and not (AGY_DIR / rel_match.group(1)).is_file():
+                            err(f"antigravity/hooks.json: referenced script 'antigravity/{rel_match.group(1)}' missing")
+                    timeout = h.get("timeout", 30)
+                    if not isinstance(timeout, int) or not (1 <= timeout <= 30):
+                        err(f"antigravity/hooks.json: timeout must be int 1..30 in '{hook_name}.{ev}'")
+    else:
+        err("antigravity/hooks.json: root must be a JSON object")
+
+for py_rel in ("scripts/spec_status.py", "antigravity/hooks/arcana_hook.py"):
+    py_path = ROOT / py_rel
+    if not py_path.is_file():
+        err(f"{py_rel}: missing")
+        continue
+    src = py_path.read_text(encoding="utf-8")
+    try:
+        tree = ast.parse(src, filename=py_rel)
+    except SyntaxError as e:
+        err(f"{py_rel}: syntax error ({e})")
+        continue
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top = alias.name.split(".")[0]
+                if top not in STDLIB_MODULES:
+                    err(f"{py_rel}: non-stdlib import '{alias.name}'")
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            top = node.module.split(".")[0]
+            if top not in STDLIB_MODULES:
+                err(f"{py_rel}: non-stdlib import '{node.module}'")
+        elif isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec"):
+                err(f"{py_rel}: banned call '{node.func.id}()'")
+            if isinstance(node.func, ast.Attribute) and node.func.attr == "system":
+                err(f"{py_rel}: banned call '.system()'")
+            for kw in node.keywords:
+                if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
+                    err(f"{py_rel}: banned shell=True")
+    for net_mod in ("urllib", "http", "socket", "requests", "subprocess"):
+        if re.search(rf"^\s*(import|from)\s+{net_mod}\b", src, re.M):
+            err(f"{py_rel}: disallowed module '{net_mod}' in hook/helper runtime")
 
 agy_agents = {p.stem: p for p in sorted((AGY_DIR / "agents").glob("*.md"))}
 for name in sorted(set(agents) ^ set(agy_agents)):

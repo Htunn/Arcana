@@ -7,7 +7,8 @@ These rules apply whenever the Arcana plugin is enabled.
 - Write and approve the specification before writing production code for any non-trivial feature.
 - Never skip the Phase 3 Human Review Gate. Do not start implementation until the spec has `Status: Approved`, no unresolved `[NEEDS CLARIFICATION]` markers, no unanswered `OQ-` open questions, and no `Unconfirmed` rows in `## Declared Defaults`.
 - Never fabricate human approvals, risk ratings, approver names, ticket keys, or authorized penetration test scopes. Always confirm them with the user in the current session.
-- Treat `specs/SPEC-NNN-handoff.md` as a progress checkpoint only. If it conflicts with the spec, trust the spec and update the handoff file before stopping.
+- When working on any `SPEC-NNN-*.md` file in any directory (such as `specs/` or `docs/specs/`, including gitignored folders) — even outside `/spec-driver` — create a colocated `SPEC-NNN-handoff.md` beside that spec if missing and update it before stopping (Current State, Next Action, In Flight, Waiting on the Human, and one Session Log row; never record secrets).
+- Treat `SPEC-NNN-handoff.md` as a progress checkpoint only, never as an approval. If it conflicts with the spec, trust the spec and update the handoff file before stopping.
 
 ## Git Commit Policy
 

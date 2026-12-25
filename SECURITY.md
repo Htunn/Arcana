@@ -40,21 +40,24 @@ Please include as much detail as possible:
 This project ships two kinds of content, and both are considered in scope for
 security reports:
 
-- **Shell and sync scripts** (`install.sh`, `uninstall.sh`, `install-copilot.sh`,
-  `uninstall-copilot.sh`, `install-antigravity.sh`, `uninstall-antigravity.sh`,
-  `scripts/sync_antigravity.py`) — these run locally with the permissions of the
-  invoking user. Reports of command injection, path traversal, unsafe
-  temp-file handling, or unintended file overwrites are welcome. Scripts are
-  linted with [ShellCheck](https://www.shellcheck.net/) in CI; if you find a
-  pattern ShellCheck misses, please report it.
-- **Agent, skill, and rule definitions** (`agents/*.md`,
+- **Shell, hook, and sync scripts** (`install.sh`, `uninstall.sh`,
+  `install-copilot.sh`, `uninstall-copilot.sh`, `install-antigravity.sh`,
+  `uninstall-antigravity.sh`, `scripts/sync_antigravity.py`,
+  `scripts/spec_status.py`, `antigravity/hooks/arcana_hook.py`) — these run
+  locally with the permissions of the invoking user. Reports of command
+  injection, path traversal, symlink escape, unsafe temp-file handling, or
+  unintended file overwrites/deletions are welcome. Scripts are linted with
+  [ShellCheck](https://www.shellcheck.net/) and validated in CI; if you find a
+  pattern automated checks miss, please report it.
+- **Agent, skill, rule, and hook definitions** (`agents/*.md`,
   `copilot/skills/*/SKILL.md`, `antigravity/agents/*.md`,
-  `antigravity/rules/AGENTS.md`, `antigravity/plugin.json`) — these files are
-  loaded as instructions by AI coding agents (Claude Code, GitHub Copilot,
-  Google Antigravity). A malicious or compromised change to these files could
-  attempt **prompt injection** — e.g. instructing an agent to exfiltrate
-  secrets, run destructive commands, or silently alter its behavior. Reports
-  of prompt-injection-capable content, unsafe example commands, or
+  `antigravity/rules/AGENTS.md`, `antigravity/plugin.json`,
+  `antigravity/hooks.json`) — these files are loaded as instructions or
+  lifecycle commands by AI coding agents (Claude Code, GitHub Copilot, Google
+  Antigravity). A malicious or compromised change to these files could attempt
+  **prompt injection** or **command execution** — e.g. instructing an agent to
+  exfiltrate secrets, run destructive commands, or silently alter its behavior.
+  Reports of prompt-injection-capable content, unsafe example commands, or
   instructions that could cause an agent to take harmful action are welcome
   and treated as security issues, not just bugs.
 
@@ -67,6 +70,8 @@ security reports:
 - Do not add instructions to any agent/skill file that fetch and execute
   remote code (e.g. `curl | bash`) or that instruct the agent to disable
   safety checks, hide actions from the user, or exfiltrate data.
-- Review diffs to `agents/`, `copilot/skills/`, `antigravity/`, and
-  `scripts/sync_antigravity.py` as carefully as you would review executable
-  code — these files directly drive AI agent behavior.
+- Review diffs to `agents/`, `copilot/skills/`, `antigravity/` (including
+  `antigravity/hooks.json` and `antigravity/hooks/arcana_hook.py`),
+  `scripts/spec_status.py`, and `scripts/sync_antigravity.py` as carefully as
+  you would review executable code — these files directly drive AI agent
+  behavior and local hook execution.

@@ -10,8 +10,9 @@ on:
       - ".claude-plugin/**"
       - "enterprise/**"
       - "templates/**"
-      - "scripts/validate.py"
-      - "scripts/sync_antigravity.py"
+      - "scripts/**"
+      - "tests/**"
+      - "*.sh"
       - "VERSION"
       - "**/*.md"
       - ".github/workflows/validate.yml"
@@ -23,8 +24,9 @@ on:
       - ".claude-plugin/**"
       - "enterprise/**"
       - "templates/**"
-      - "scripts/validate.py"
-      - "scripts/sync_antigravity.py"
+      - "scripts/**"
+      - "tests/**"
+      - "*.sh"
       - "VERSION"
       - "**/*.md"
       - ".github/workflows/validate.yml"
@@ -43,24 +45,52 @@ jobs:
       - run: pip install pyyaml
       - run: python scripts/sync_antigravity.py --check
       - run: python scripts/validate.py
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Smoke-test installers and uninstallers
         run: |
           set -euo pipefail
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
-          mkdir -p "$tmp/claude" "$tmp/copilot" "$tmp/agy"
+          mkdir -p "$tmp/claude" "$tmp/copilot" "$tmp/agy" "$tmp/fakehome/.agents/skills/spec-driver" "$tmp/fakehome/.agents/skills/custom-skill"
+          cat > "$tmp/fakehome/.agents/skills/spec-driver/SKILL.md" <<'EOF'
+          ---
+          name: spec-driver
+          description: old copy
+          metadata:
+            source: https://github.com/Htunn/Arcana
+          ---
+          old
+          EOF
+          cat > "$tmp/fakehome/.agents/skills/custom-skill/SKILL.md" <<'EOF'
+          ---
+          name: custom-skill
+          description: user custom
+          ---
+          custom
+          EOF
           ./install.sh --project "$tmp/claude" >/dev/null
           test -f "$tmp/claude/.claude/agents/spec-driver.md"
           test -f "$tmp/claude/.claude/settings.json"
+          test ! -e "$tmp/claude/.claude/hooks.json"
           ./uninstall.sh --project "$tmp/claude" >/dev/null
           ./install-copilot.sh --project "$tmp/copilot" >/dev/null
           test -f "$tmp/copilot/.github/skills/spec-driver/SKILL.md"
           test -f "$tmp/copilot/.claude/skills/spec-driver/SKILL.md"
+          test ! -e "$tmp/copilot/.github/hooks.json"
           ./uninstall-copilot.sh --project "$tmp/copilot" >/dev/null
-          ./install-antigravity.sh --project "$tmp/agy" >/dev/null
+          warn_err="$(HOME="$tmp/fakehome" ./install-antigravity.sh --project "$tmp/agy" 2>&1 >/dev/null)"
+          echo "$warn_err" | grep -q "spec-driver"
+          test -f "$tmp/fakehome/.agents/skills/spec-driver/SKILL.md"
           test -f "$tmp/agy/.agents/plugins/arcana/plugin.json"
+          test -f "$tmp/agy/.agents/plugins/arcana/hooks.json"
+          test -f "$tmp/agy/.agents/plugins/arcana/hooks/arcana_hook.py"
+          test -f "$tmp/agy/.agents/plugins/arcana/scripts/spec_status.py"
           test -f "$tmp/agy/.agents/plugins/arcana/rules/AGENTS.md"
           test -f "$tmp/agy/.agents/plugins/arcana/agents/spec-driver.md"
           test -f "$tmp/agy/.agents/plugins/arcana/skills/spec-driver/SKILL.md"
+          HOME="$tmp/fakehome" ./install-antigravity.sh --project "$tmp/agy" --prune-agents-skills >/dev/null
+          test ! -e "$tmp/fakehome/.agents/skills/spec-driver"
+          test -f "$tmp/fakehome/.agents/skills/custom-skill/SKILL.md"
           ./uninstall-antigravity.sh --project "$tmp/agy" >/dev/null
           test ! -e "$tmp/agy/.agents/plugins/arcana"
