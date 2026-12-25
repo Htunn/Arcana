@@ -270,8 +270,58 @@ else:
         if prompts is not None:
             if not isinstance(prompts, list) or len(prompts) > 3 or not all(isinstance(s, str) and s.strip() for s in prompts):
                 err("antigravity/plugin.json: 'suggestedPrompts' must be a list of at most 3 non-empty strings")
+        logo = agy_manifest.get("logo")
+        if logo is not None:
+            if not isinstance(logo, str) or logo.startswith("/") or "://" in logo or not (AGY_DIR / logo).is_file():
+                err(f"antigravity/plugin.json: 'logo' must point to an existing relative file inside antigravity/ (got {logo!r})")
     else:
         err("antigravity/plugin.json: root must be a JSON object")
+
+# Claude Code plugin/marketplace manifests and enterprise settings JSON must parse cleanly.
+for rel_json, required_keys in [
+    (".claude-plugin/plugin.json", ("name", "description", "skills")),
+    (".claude-plugin/marketplace.json", ("name", "owner", "plugins")),
+    ("enterprise/managed-settings.json", ("attribution", "includeCoAuthoredBy", "enabledPlugins")),
+    ("enterprise/vscode-settings.json", ("git.addAICoAuthor",)),
+]:
+    jp = ROOT / rel_json
+    if not jp.exists():
+        err(f"{rel_json}: missing")
+        continue
+    try:
+        jdata = json.loads(jp.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        err(f"{rel_json}: invalid JSON ({e})")
+        continue
+    if not isinstance(jdata, dict):
+        err(f"{rel_json}: root must be a JSON object")
+        continue
+    for k in required_keys:
+        if k not in jdata:
+            err(f"{rel_json}: missing key '{k}'")
+    if rel_json == ".claude-plugin/plugin.json" and isinstance(jdata.get("skills"), str):
+        if not (ROOT / jdata["skills"]).is_dir():
+            err(f"{rel_json}: skills directory '{jdata['skills']}' does not exist")
+
+# VERSION must have a matching release heading in CHANGELOG.md.
+repo_version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+changelog_text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+if not re.search(rf"^## \[{re.escape(repo_version)}\](?:\s|$)", changelog_text, re.M):
+    err(f"CHANGELOG.md: missing release heading '## [{repo_version}]' matching VERSION")
+
+# Guard against stale pre-v5.0.0 SDR field wording regressing into active prompts or templates.
+for scan_root in (ROOT / "agents", ROOT / "copilot" / "skills", AGY_DIR, ROOT / "templates"):
+    for md in sorted(scan_root.rglob("*.md")):
+        if "Review by" in md.read_text(encoding="utf-8"):
+            err(f"{md.relative_to(ROOT)}: stale 'Review by' SDR field found; use 'Expiry'")
+
+# Guard against Claude-only tool references leaking into Antigravity agent bodies.
+LEAKED_CLAUDE_PHRASES = ("Agent tool", "TodoWrite", "Read, Grep, and Glob")
+for p in sorted((AGY_DIR / "agents").glob("*.md")):
+    body_text = p.read_text(encoding="utf-8")
+    for phrase in LEAKED_CLAUDE_PHRASES:
+        if phrase in body_text:
+            err(f"{p.relative_to(ROOT)}: contains Claude-specific phrase '{phrase}'")
 
 agy_rules_path = AGY_DIR / "rules" / "AGENTS.md"
 if not agy_rules_path.exists():

@@ -54,6 +54,10 @@ BODY_REPLACEMENTS: list[tuple[str, str]] = [
         "Plan with TodoWrite.",
         "Plan the tasks first.",
     ),
+    (
+        "use Read, Grep, and Glob to load the relevant files.",
+        "use `read_file` and `run_command` to load the relevant files.",
+    ),
 ]
 
 # Roles that may be selected directly as a primary agent in Antigravity.
@@ -106,14 +110,17 @@ def map_tools(role: str, raw_tools: object) -> list[str]:
     return mapped
 
 
-def transform_body(body: str) -> str:
+def transform_body(body: str, counts: dict[str, int] | None = None) -> str:
     result = body
     for old, new in BODY_REPLACEMENTS:
+        occurrences = result.count(old)
+        if counts is not None:
+            counts[old] = counts.get(old, 0) + occurrences
         result = result.replace(old, new)
     return result
 
 
-def render_agent(path: Path) -> str:
+def render_agent(path: Path, counts: dict[str, int] | None = None) -> str:
     fm, body = parse_agent(path)
     role = path.stem
     if fm.get("name") != role:
@@ -135,13 +142,20 @@ def render_agent(path: Path) -> str:
         allow_unicode=True,
         width=1000,
     ).strip()
-    return f"---\n{header}\n---\n{transform_body(body)}"
+    return f"---\n{header}\n---\n{transform_body(body, counts)}"
 
 
 def expected_outputs() -> dict[str, str]:
     outputs: dict[str, str] = {}
+    counts: dict[str, int] = {}
     for src in sorted(SRC_DIR.glob("*.md")):
-        outputs[src.name] = render_agent(src)
+        outputs[src.name] = render_agent(src, counts)
+    unused = [old for old, _ in BODY_REPLACEMENTS if counts.get(old, 0) == 0]
+    if unused:
+        raise ValueError(
+            "BODY_REPLACEMENTS matched 0 files in agents/: "
+            + ", ".join(repr(u) for u in unused)
+        )
     return outputs
 
 

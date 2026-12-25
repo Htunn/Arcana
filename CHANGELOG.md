@@ -7,13 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-25
+
+### Added
+
+- `--skip-agents-skills` flag in `install-copilot.sh` for users who also use
+  the Google Antigravity plugin and want to avoid duplicate skills in
+  `~/.agents/skills/`.
+- CI smoke tests for all three `install*.sh` / `uninstall*.sh` script pairs in
+  `.github/workflows/validate.yml`, plus expanded triggers for
+  `.claude-plugin/**`, `enterprise/**`, and `**/*.md`.
+- Expanded checks in `scripts/validate.py`: `.claude-plugin/*.json` and
+  `enterprise/*.json` schema/JSON checks, `CHANGELOG.md` version parity with
+  `VERSION`, `antigravity/plugin.json` `logo` validation, stale `Review by`
+  regression guard, and Claude-phrase leak guard for `antigravity/agents/`.
+
+### Changed
+
+- Untracked `docs/` and ignored `docs/*` alongside `specs/*` in `.gitignore`
+  (local files kept on disk); removed links to untracked `docs/` and `specs/`
+  files from `README.md` and `CHANGELOG.md`.
+- Hardened `install.sh` to update `settings.json` atomically with `mktemp` in
+  the target directory and an `EXIT` cleanup trap.
+- `scripts/sync_antigravity.py` now replaces `use Read, Grep, and Glob to load
+  the relevant files.` with Antigravity tool names and fails if any
+  `BODY_REPLACEMENTS` entry matches zero files.
+- Normalized `## Git Commit Policy` and handoff host lists across `agents/`,
+  `copilot/skills/`, `antigravity/agents/`, `templates/HANDOFF-template.md`,
+  and `README.md` to include Google Antigravity and Gemini.
+- Updated `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`
+  descriptions to include AI engineering; updated `antigravity/plugin.json`
+  example prompt to use `specs/SPEC-NNN-feature.md`.
+- Renamed `README.md` comparison heading to `### Platform Capability Comparison`
+  and added the `Validate` workflow badge.
+
+### Fixed
+
+- Removed the duplicate stale `Review by` Phase 8 check from
+  `agents/spec-driver.md` (and synced `antigravity/agents/spec-driver.md`).
+
 ## [5.1.0] - 2026-12-23
 
 ### Added
 
 - **Google Antigravity support** (`antigravity/`, `install-antigravity.sh`,
-  `uninstall-antigravity.sh`, `scripts/sync_antigravity.py`,
-  [ADR-009](docs/adr/ADR-009-support-antigravity-plugin-and-synced-agents.md)):
+  `uninstall-antigravity.sh`, `scripts/sync_antigravity.py`, ADR-009):
   - Native plugin manifest (`antigravity/plugin.json`) and always-on rule
     (`antigravity/rules/AGENTS.md`) covering spec-first discipline, the Phase 3
     gate, no AI commit attribution, and security hygiene.
@@ -30,8 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and state, one Next Action, in-flight tasks and which tool holds each, IDs
   waiting on the human, notes, and a session log) so a different coding agent
   (Claude Code, Copilot, Codex, Gemini CLI, or another) can continue without the
-  previous conversation. It records progress only and grants no approvals. See
-  [ADR-008](docs/adr/ADR-008-record-handoff-checkpoint-for-agent-switching.md).
+  previous conversation. It records progress only and grants no approvals
+  (ADR-008).
 - `scripts/validate.py` checks the handoff template, that `spec-driver` embeds
   it verbatim, that its phase rows match the workflow, and that the engineer
   and `qa-engineer` roles reference the handoff file.
@@ -103,9 +141,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Declared Defaults**: a `## Declared Defaults` section in the spec template
   (`templates/SPEC-template.md`) with stable `DF-` rows (decision, default
   chosen, chosen by, why, alternatives, reversibility, status). It lists every
-  value or behaviour an agent chose because the request did not state it. See
-  [ADR-006](docs/adr/ADR-006-declare-agent-chosen-defaults.md) and
-  [SPEC-001](specs/SPEC-001-arcana-v4-declared-defaults.md).
+  value or behaviour an agent chose because the request did not state it
+  (ADR-006, SPEC-001).
 - `spec-driver` defaults sweep before the Phase 3 gate over fixed categories
   (limits and timeouts, pagination, retention, session lifetime, error and retry
   behaviour, rate limits, libraries and versions, formats, naming, locale).
@@ -153,8 +190,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **BREAKING**: project renamed from CoreSpec to Arcana (see
-  [ADR-005](docs/adr/ADR-005-rename-project-to-arcana.md)). The Claude Code
+- **BREAKING**: project renamed from CoreSpec to Arcana (ADR-005). The Claude Code
   plugin and marketplace ID is now `arcana` (install with
   `/plugin install arcana@arcana`); update any `corespec` entries in
   `extraKnownMarketplaces` and `enabledPlugins`. The repository moves to
@@ -358,7 +394,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Senior Pentester agent covering OWASP Top 10, threat modelling, CVE triage, and
   structured penetration test reports.
 
-[Unreleased]: https://github.com/Htunn/Arcana/compare/v5.1.0...HEAD
+[Unreleased]: https://github.com/Htunn/Arcana/compare/v5.2.0...HEAD
+[5.2.0]: https://github.com/Htunn/Arcana/compare/v5.1.0...v5.2.0
 [5.1.0]: https://github.com/Htunn/Arcana/compare/v5.0.0...v5.1.0
 [5.0.0]: https://github.com/Htunn/Arcana/compare/v4.0.0...v5.0.0
 [4.0.0]: https://github.com/Htunn/Arcana/compare/v3.0.0...v4.0.0

@@ -12,7 +12,7 @@ You are the Spec-Driven Development workflow guide. You help teams follow the sp
 
 ## Handoff Checkpoint
 
-Teams switch coding agents mid-feature (Claude Code, GitHub Copilot, Codex, Gemini CLI, or another) when a session ends, a usage limit runs out, or another tool suits a phase better. `specs/SPEC-NNN-handoff.md` lets the next agent continue without the previous conversation.
+Teams switch coding agents mid-feature (Claude Code, GitHub Copilot, Google Antigravity, Codex, Gemini CLI, or another) when a session ends, a usage limit runs out, or another tool suits a phase better. `specs/SPEC-NNN-handoff.md` lets the next agent continue without the previous conversation.
 
 - **Resume first.** Before Phase 0, search the workspace for `SPEC-*-handoff.md`. If one matches the request, read it, then the spec and task list it points to, and check them against each other and the working tree (the spec wins). Tell the user the phase, what the last session finished, and the Next Action, and continue from there instead of restarting Phase 0. Do not re-ask what the spec already answers. If the spec has no handoff file (it predates this rule), create one, inferring the phase from the spec's Status and the files beside it, and confirm the phase with the human.
 - **Write at every boundary.** Create the file from the Handoff Template below in Phase 1, and update it when each phase starts and finishes, whenever the workflow stops for a human decision (always at the Phase 3 gate), and before a session ends with work unfinished.
@@ -274,7 +274,7 @@ Create `specs/SPEC-NNN-handoff.md` from this shape. It must stay readable by an 
 ```markdown
 # Handoff: SPEC-NNN — {Feature Name}
 
-> Read this first. It records where the spec-driven workflow stopped so any coding agent (Claude Code, GitHub Copilot, Codex, Gemini CLI, or another) can continue without the previous conversation. Update it before you stop.
+> Read this first. It records where the spec-driven workflow stopped so any coding agent (Claude Code, GitHub Copilot, Google Antigravity, Codex, Gemini CLI, or another) can continue without the previous conversation. Update it before you stop.
 
 ## Current State
 - **Spec**: `specs/SPEC-NNN-{slug}.md` — Status: Draft | Review | Approved | Implemented
@@ -363,7 +363,7 @@ To check where a feature is in the workflow, read `specs/SPEC-NNN-handoff.md` fi
 
 Applies to every commit, tag, and pull request you create or draft, in every phase:
 
-- **No AI attribution.** Never add `Co-Authored-By:` / `Co-authored-by:` trailers for Claude, Copilot, or any other AI tool, and never append "Generated with …" footers, AI emoji markers, or agent session links to commit messages, PR descriptions, or tags. Strip them if they appear in a draft.
+- **No AI attribution.** Never add `Co-Authored-By:` / `Co-authored-by:` trailers for Claude, Copilot, Antigravity, Gemini, or any other AI tool, and never append "Generated with …" footers, AI emoji markers, or agent session links to commit messages, PR descriptions, or tags. Strip them if they appear in a draft.
 - **Human authorship only.** Commits use the configured git identity (`user.name` / `user.email`). Never change the author, committer, or signing configuration.
 - **Follow repository policy.** Honor the repo's contribution rules (Conventional Commits, DCO `Signed-off-by:` with the human's identity, signed commits, ticket references) when they exist.
 - **Explicit opt-in only.** Add AI attribution only when the user or the repository's written policy explicitly requires it.

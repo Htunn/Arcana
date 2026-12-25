@@ -64,15 +64,17 @@ if [[ "$DISABLE_ATTRIBUTION" -eq 1 ]]; then
     printf '%s\n' "$ATTRIBUTION_JSON" > "$SETTINGS_FILE"
     echo "  created    $SETTINGS_FILE (AI commit/PR attribution disabled)"
   elif command -v jq >/dev/null 2>&1; then
-    tmp="$(mktemp)"
+    tmp="$(mktemp "$CLAUDE_DIR/.settings.XXXXXX")"
+    trap 'rm -f "$tmp"' EXIT
     if jq --argjson patch "$ATTRIBUTION_JSON" '. * $patch' "$SETTINGS_FILE" > "$tmp"; then
-      cat "$tmp" > "$SETTINGS_FILE"
+      mv "$tmp" "$SETTINGS_FILE"
       echo "  updated    $SETTINGS_FILE (AI commit/PR attribution disabled)"
     else
       echo "  WARNING: could not parse $SETTINGS_FILE; add this manually:" >&2
       echo "    $ATTRIBUTION_JSON" >&2
+      rm -f "$tmp"
     fi
-    rm -f "$tmp"
+    trap - EXIT
   else
     echo "  NOTE: jq not found; add this to $SETTINGS_FILE to disable AI attribution:"
     echo "    $ATTRIBUTION_JSON"

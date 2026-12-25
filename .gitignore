@@ -32,5 +32,6 @@ npm-debug.log*
 /tmp/
 *.tmp
 specs/*
+docs/*
 
 

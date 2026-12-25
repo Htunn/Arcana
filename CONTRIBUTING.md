@@ -40,21 +40,21 @@ and lets maintainers weigh in on direction before you invest time.
    ```
    It checks front-matter, that every agent has a matching skill and synced
    Antigravity agent (via `scripts/sync_antigravity.py --check`), that
-   `antigravity/plugin.json` and `antigravity/rules/AGENTS.md` follow
-   Antigravity's constraints, that the spec template sections appear in
-   `software-architect` and `product-manager`, that the ADR, SDR, and Design
-   Review templates appear in `software-architect` and `devsecops-architect`
-   (ADR and Design Review in the former, SDR in the latter), that every record
-   under `docs/adr/`, `docs/sdr/`, and `docs/design-review/` is well-formed,
-   that the record templates do not name the tool, that `spec-driver` and the
-   engineer, `code-reviewer`, and `qa-engineer` roles carry the Declared
-   Defaults (`DF-`) rules, that `spec-driver` embeds the handoff template and
-   the engineer and `qa-engineer` roles reference the handoff file, and that
-   the `spec-driver` phases match across the agent, skill, handoff template,
-   and README.
-   Significant changes to Arcana itself get an ADR in `docs/adr/`; changes to
-   its security posture get an SDR in `docs/sdr/` only when they are a
-   deviation or accepted risk.
+   `antigravity/plugin.json`, `antigravity/rules/AGENTS.md`,
+   `.claude-plugin/*.json`, and `enterprise/*.json` are valid, that
+   `CHANGELOG.md` matches `VERSION`, that no stale `Review by` field or leaked
+   Claude-only phrase appears in Antigravity agents, that the spec template
+   sections appear in `software-architect` and `product-manager`, that the
+   ADR, SDR, and Design Review templates appear in `software-architect` and
+   `devsecops-architect` (ADR and Design Review in the former, SDR in the
+   latter), that any local records under `docs/adr/`, `docs/sdr/`, and
+   `docs/design-review/` are well-formed, that the record templates do not name
+   the tool, that `spec-driver` and the engineer, `code-reviewer`, and
+   `qa-engineer` roles carry the Declared Defaults (`DF-`) rules, that
+   `spec-driver` embeds the handoff template and the engineer and `qa-engineer`
+   roles reference the handoff file, and that the `spec-driver` phases match
+   across the agent, skill, handoff template, and README.
+   Local `specs/` and `docs/` folders are gitignored and stay untracked.
 6. If you touched an agent, skill, or Antigravity file, manually run the
    relevant install script against a scratch directory and confirm the files
    land where expected:
@@ -96,10 +96,11 @@ Every new role must also:
 
 ## Security
 
-Agent and skill files are loaded as instructions by AI coding agents — please
-review [SECURITY.md](SECURITY.md) before contributing changes to `agents/` or
-`copilot/skills/`, and never add instructions that fetch/execute remote code
-or attempt to exfiltrate data.
+Agent, skill, rule, and sync scripts are loaded or executed by AI coding
+agents — please review [SECURITY.md](SECURITY.md) before contributing changes
+to `agents/`, `copilot/skills/`, `antigravity/`, or
+`scripts/sync_antigravity.py`, and never add instructions that fetch/execute
+remote code or attempt to exfiltrate data.
 
 ## Code of conduct
 

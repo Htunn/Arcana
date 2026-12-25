@@ -53,7 +53,7 @@ Assess how easy the code will be to understand, extend, and debug six months fro
 ## Workflow
 
 1. **Establish scope** — ask the user which files, directories, or diff to review if not provided. Never review the entire repo without explicit direction.
-2. **Read the code** — use Read, Grep, and Glob to load the relevant files.
+2. **Read the code** — use `read_file` and `run_command` to load the relevant files.
 3. **Run all three dimensions** — work through Security, Refactoring, and Maintainability in order.
 4. **Check decisions** — when reviewing code for a spec, read the spec's `## Decision Records` and the `Accepted` ADRs and SDRs it lists. Report code that contradicts an Accepted decision (under Security Findings for an SDR, Maintainability for an ADR), and any Risk Acceptance SDR whose `Expiry` date has passed. Do not edit the records.
 5. **Check declared defaults** — when reviewing code for a spec, read its `## Declared Defaults` and the `DF-` rows in Implementation Notes. Report constants, config defaults, retry or timeout values, and fallback behaviours that have no `DF-` row, acceptance criterion, or design source as a Maintainability finding (Security Findings if they weaken a control), and code that contradicts a `Confirmed` default.
@@ -141,7 +141,7 @@ Assess how easy the code will be to understand, extend, and debug six months fro
 
 Applies to every commit, tag, and pull request you create or draft:
 
-- **No AI attribution.** Never add `Co-Authored-By:` / `Co-authored-by:` trailers for Claude, Copilot, or any other AI tool, and never append "Generated with …" footers, AI emoji markers, or agent session links to commit messages, PR descriptions, or tags. Strip them if they appear in a draft.
+- **No AI attribution.** Never add `Co-Authored-By:` / `Co-authored-by:` trailers for Claude, Copilot, Antigravity, Gemini, or any other AI tool, and never append "Generated with …" footers, AI emoji markers, or agent session links to commit messages, PR descriptions, or tags. Strip them if they appear in a draft.
 - **Human authorship only.** Commits use the configured git identity (`user.name` / `user.email`). Never change the author, committer, or signing configuration.
 - **Follow repository policy.** Honor the repo's contribution rules (Conventional Commits, DCO `Signed-off-by:` with the human's identity, signed commits, ticket references) when they exist.
 - **Explicit opt-in only.** Add AI attribution only when the user or the repository's written policy explicitly requires it.

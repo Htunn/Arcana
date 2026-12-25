@@ -1,6 +1,7 @@
 # Arcana
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Validate](https://github.com/Htunn/Arcana/actions/workflows/validate.yml/badge.svg)](https://github.com/Htunn/Arcana/actions/workflows/validate.yml)
 [![ShellCheck](https://github.com/Htunn/Arcana/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/Htunn/Arcana/actions/workflows/shellcheck.yml)
 
 **Arcana** — *The Spec-Driven Development Framework for AI Agents*
@@ -201,7 +202,7 @@ Skills marked `context: fork` run in an isolated subagent — their output stays
 
 Skill frontmatter follows the [Agent Skills specification](https://agentskills.io/specification) (`name`, `description`, `license`, `metadata`) plus two client extensions: `argument-hint` (VS Code and Claude Code) and `context: fork` (Claude Code). Strip the two extensions if you upload a skill to claude.ai or the Skills API, which accept only spec fields.
 
-### Limitations vs Claude Code
+### Platform Capability Comparison
 
 | Capability | Claude Code | GitHub Copilot | Google Antigravity |
 |---|---|---|---|
@@ -240,7 +241,7 @@ Project scope (installs to `<repo>/.agents/plugins/arcana/` so you can commit it
 ./install-antigravity.sh --project /path/to/repo
 ```
 
-> **Note:** `install-copilot.sh` also writes Arcana skills into `~/.agents/skills/` (which Antigravity scans as a cross-tool fallback). Choose one global channel per machine to avoid duplicate Arcana skills.
+> **Note:** `install-copilot.sh` also writes Arcana skills into `~/.agents/skills/` (which Antigravity scans as a cross-tool fallback). Pass `--skip-agents-skills` to `./install-copilot.sh` when using the Antigravity plugin on the same machine to avoid duplicate Arcana skills.
 
 If the `agy` CLI is installed, you can validate the installed plugin locally:
 
@@ -359,7 +360,7 @@ The spec itself follows [templates/SPEC-template.md](templates/SPEC-template.md)
 
 ### How this maps to GitHub Spec Kit
 
-Arcana keeps the same spec-first discipline as [GitHub Spec Kit](https://github.com/github/spec-kit) but uses a single spec file and a mandatory human gate (see [ADR-002](docs/adr/ADR-002-single-file-spec-with-stable-ids.md)).
+Arcana keeps the same spec-first discipline as [GitHub Spec Kit](https://github.com/github/spec-kit) but uses a single spec file and a mandatory human gate (ADR-002).
 
 | Spec Kit step | Arcana equivalent |
 |---------------|---------------------|
@@ -445,7 +446,7 @@ Open questions follow the ADR style: each lists 2–4 options with one recommend
 
 ### Declared defaults
 
-Open questions cover decisions someone noticed. Declared Defaults covers the rest: a timeout, page size, retention period, retry rule, or library version an agent picked because nobody said otherwise ([ADR-006](docs/adr/ADR-006-declare-agent-chosen-defaults.md)).
+Open questions cover decisions someone noticed. Declared Defaults covers the rest: a timeout, page size, retention period, retry rule, or library version an agent picked because nobody said otherwise (ADR-006).
 
 - Every authoring role adds a `DF-` row (decision, default chosen, chosen by, why, alternatives, reversibility, status) for each unstated choice.
 - Before the gate, `spec-driver` runs a defaults sweep over fixed categories (limits and timeouts, pagination, retention, session lifetime, error and retry behaviour, rate limits, libraries and versions, formats, naming, locale) and adds any rows the roles missed.
@@ -458,7 +459,7 @@ Before the gate, `spec-driver` runs a requirements quality check (measurable goa
 
 ### Switching coding agents
 
-A feature can start in one coding agent and finish in another: Claude Code, GitHub Copilot, Codex, Gemini CLI, or a tool running a different model. `specs/SPEC-NNN-handoff.md` records where the workflow stopped, so the next agent does not need the previous conversation ([ADR-008](docs/adr/ADR-008-record-handoff-checkpoint-for-agent-switching.md)).
+A feature can start in one coding agent and finish in another: Claude Code, GitHub Copilot, Google Antigravity, Codex, Gemini CLI, or a tool running a different model. `specs/SPEC-NNN-handoff.md` records where the workflow stopped, so the next agent does not need the previous conversation (ADR-008).
 
 - `spec-driver` creates it in Phase 1 from [templates/HANDOFF-template.md](templates/HANDOFF-template.md) and updates it at every phase boundary, at every stop for your decision, and before a session ends with work unfinished.
 - It holds the current phase and its state, one Next Action, the in-flight tasks and which tool holds each, the IDs waiting on you, notes the spec does not hold (how to run the tests, approaches already abandoned), and one log line per session.
@@ -665,8 +666,6 @@ Always update the status. A stale ADR marked `Proposed` for two years is worse t
 
 The title should describe the decision, not the topic. Someone scanning a list of ADRs should be able to understand the decision without opening the file.
 
-Arcana follows its own rules: see [docs/adr/](docs/adr/) for the decisions behind this repository.
-
 ---
 
 ## How to Write an SDR
@@ -720,8 +719,6 @@ Mis-categorising causes rework and delays approval; when in doubt, consult the s
 
 Raise, first-line review, risk assessment, approval, review at expiry. Statuses match an ADR: `Proposed` in Phase 2, `Accepted` when the human approves the spec, `Superseded by SDR-NNN` when replaced. The agents never set a rating or an approval date, and a Critical or High risk is never accepted on the human's behalf; it is named at the Phase 3 gate. Findings that Phase 6 defers become Risk Acceptance SDRs. `code-reviewer` flags code that contradicts an `Accepted` SDR and any Risk Acceptance past its `Expiry` date.
 
-See [docs/sdr/](docs/sdr/) for this repository's own security decisions.
-
 ---
 
 ## How to Run a Design Review
@@ -748,7 +745,7 @@ Example key discussion: *To utilise OAuth 2.0 for authentication which impacts a
 
 ## Commit attribution policy
 
-Every agent and skill ends with a **Git Commit Policy** section: no `Co-authored-by:` trailers for Claude, Copilot, or any other AI tool, no "Generated with …" footers or session links, commits authored only by the configured git identity, and the repository's own rules (Conventional Commits, DCO sign-off, signed commits) respected. AI attribution is added only when the user or the repository's written policy explicitly asks for it.
+Every agent and skill ends with a **Git Commit Policy** section: no `Co-authored-by:` trailers for Claude, Copilot, Antigravity, Gemini, or any other AI tool, no "Generated with …" footers or session links, commits authored only by the configured git identity, and the repository's own rules (Conventional Commits, DCO sign-off, signed commits) respected. AI attribution is added only when the user or the repository's written policy explicitly asks for it.
 
 The tools' own settings are disabled too, so attribution doesn't come back through the client:
 
@@ -804,7 +801,7 @@ copilot/
 
 install.sh                 # installs agents/ → ~/.claude/agents/ (or --project <repo>) and disables AI attribution
 uninstall.sh               # removes agents from ~/.claude/agents/ (or --project <repo>)
-install-copilot.sh         # installs copilot/skills/ → ~/.copilot, ~/.claude, ~/.agents skills dirs (or --project <repo>)
+install-copilot.sh         # installs copilot/skills/ → ~/.copilot, ~/.claude, ~/.agents skills dirs (--project <repo>, --skip-agents-skills)
 uninstall-copilot.sh       # removes the installed skills (or --project <repo>)
 install-antigravity.sh     # installs Antigravity plugin (plugin.json, rules, agents, skills) to ~/.gemini/config/plugins/arcana (or --project <repo>)
 uninstall-antigravity.sh   # removes the installed Antigravity plugin (or --project <repo>)
@@ -813,11 +810,10 @@ antigravity/               # Google Antigravity plugin assets (plugin.json, rule
 .claude-plugin/            # Claude Code plugin + marketplace manifests (agents/ and copilot/skills/)
 enterprise/                # managed-settings.json and VS Code settings templates for org rollout
 templates/                 # SPEC, ADR, SDR, Design Review, and HANDOFF templates (canonical shapes) and constitution.md (optional project principles)
-specs/                     # Arcana's own specs (SPEC-001 introduced Declared Defaults)
-docs/adr/                  # Arcana's own Architecture Decision Records
-docs/sdr/                  # Arcana's own Security Decision Records
+specs/                     # local/untracked specs directory (ignored by git)
+docs/                      # local/untracked ADR, SDR, and Design Review records (ignored by git)
 scripts/sync_antigravity.py # generates antigravity/agents/*.md from agents/*.md and checks drift (--check)
-scripts/validate.py        # CI check: front-matter, pairing, Antigravity manifest/rules/drift, templates, records, workflow phases
+scripts/validate.py        # CI check: front-matter, pairing, manifests, CHANGELOG parity, Antigravity drift, templates, workflow phases
 
 LICENSE                    # MIT License
 SECURITY.md                # vulnerability disclosure policy

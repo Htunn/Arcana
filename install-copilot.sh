@@ -6,7 +6,7 @@ COPILOT_DIR="$SCRIPT_DIR/copilot"
 
 usage() {
   cat <<EOF
-Usage: ./install-copilot.sh [--project <repo-path>]
+Usage: ./install-copilot.sh [--project <repo-path>] [--skip-agents-skills]
 
 Installs Arcana Agent Skills.
 
@@ -14,10 +14,13 @@ Installs Arcana Agent Skills.
                          ~/.agents/skills
   --project <repo-path>  Project scope: <repo-path>/.github/skills and <repo-path>/.claude/skills
                          (commit them to share the skills with everyone who clones the repo)
+  --skip-agents-skills   Skip ~/.agents/skills in user scope (recommended when also using the
+                         Google Antigravity plugin via ./install-antigravity.sh)
 EOF
 }
 
 PROJECT_DIR=""
+SKIP_AGENTS_SKILLS=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --project)
@@ -25,6 +28,7 @@ while [[ $# -gt 0 ]]; do
       PROJECT_DIR="$2"
       shift 2
       ;;
+    --skip-agents-skills) SKIP_AGENTS_SKILLS=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
@@ -43,8 +47,10 @@ else
   SKILL_DIRS=(
     "$HOME/.copilot/skills"
     "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"
-    "$HOME/.agents/skills"
   )
+  if [[ "$SKIP_AGENTS_SKILLS" -eq 0 ]]; then
+    SKILL_DIRS+=("$HOME/.agents/skills")
+  fi
   echo "Installing Agent Skills globally for this user ..."
 fi
 echo ""

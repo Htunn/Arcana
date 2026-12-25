@@ -67,5 +67,6 @@ security reports:
 - Do not add instructions to any agent/skill file that fetch and execute
   remote code (e.g. `curl | bash`) or that instruct the agent to disable
   safety checks, hide actions from the user, or exfiltrate data.
-- Review diffs to `agents/` and `copilot/skills/` as carefully as you would
-  review executable code — these files directly drive AI agent behavior.
+- Review diffs to `agents/`, `copilot/skills/`, `antigravity/`, and
+  `scripts/sync_antigravity.py` as carefully as you would review executable
+  code — these files directly drive AI agent behavior.

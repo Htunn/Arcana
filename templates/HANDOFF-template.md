@@ -1,6 +1,6 @@
 # Handoff: SPEC-NNN — {Feature Name}
 
-> Read this first. It records where the spec-driven workflow stopped so any coding agent (Claude Code, GitHub Copilot, Codex, Gemini CLI, or another) can continue without the previous conversation. Update it before you stop.
+> Read this first. It records where the spec-driven workflow stopped so any coding agent (Claude Code, GitHub Copilot, Google Antigravity, Codex, Gemini CLI, or another) can continue without the previous conversation. Update it before you stop.
 
 ## Current State
 - **Spec**: `specs/SPEC-NNN-{slug}.md` — Status: Draft | Review | Approved | Implemented
