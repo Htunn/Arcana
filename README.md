@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Validate](https://github.com/Htunn/Arcana/actions/workflows/validate.yml/badge.svg)](https://github.com/Htunn/Arcana/actions/workflows/validate.yml)
 [![ShellCheck](https://github.com/Htunn/Arcana/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/Htunn/Arcana/actions/workflows/shellcheck.yml)
+![Git Clones](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Htunn/Arcana/badges/clones-badge.json)
 
 **Arcana** — *The Spec-Driven Development Framework for AI Agents*
 

@@ -1,0 +1,68 @@
+name: Update Clone Count Badge
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-clones:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout badge branch
+        uses: actions/checkout@v4
+        with:
+          ref: badges
+          path: badges
+
+      - name: Fetch and accumulate clones
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, urllib.request
+          from pathlib import Path
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          if not token:
+              raise SystemExit("TRAFFIC_TOKEN secret is empty or not set")
+
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/traffic/clones",
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+              },
+          )
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode())
+
+          state_file = Path("badges/clones-history.json")
+          history = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+          for entry in data.get("clones", []):
+              day = entry["timestamp"]
+              history[day] = max(history.get(day, 0), entry["count"])
+          state_file.write_text(json.dumps(history, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+          total = sum(history.values())
+          badge = {
+              "schemaVersion": 1,
+              "label": "clones",
+              "message": str(total),
+              "color": "blue",
+          }
+          Path("badges/clones-badge.json").write_text(json.dumps(badge) + "\n", encoding="utf-8")
+          EOF
+
+      - name: Commit updated badge
+        working-directory: badges
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add clones-history.json clones-badge.json
+          git diff --cached --quiet || (git commit -m "chore: update clone count badge" && git push)
